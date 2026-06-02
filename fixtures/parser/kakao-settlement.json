@@ -1,0 +1,12 @@
+{
+  "mode": "settlement",
+  "description": "Synthetic Kakao-style settlement message",
+  "input": "카톡 정산\n민수 점심 18,000원 완료\n지연 커피 6,500원 미납\n현우 택시비 12,400원 완료",
+  "expectedRows": [
+    ["name", "amount", "memo", "status", "source_line"],
+    ["민수", "18000", "점심", "완료", "민수 점심 18,000원 완료"],
+    ["지연", "6500", "커피", "미납", "지연 커피 6,500원 미납"],
+    ["현우", "12400", "택시비", "완료", "현우 택시비 12,400원 완료"]
+  ],
+  "expectedIssueCodes": ["amount_sum"]
+}

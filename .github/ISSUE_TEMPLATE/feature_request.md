@@ -14,6 +14,13 @@ What workflow is painful today?
 
 What should Screenshot-to-Spreadsheet do?
 
+## Roadmap area
+
+- [ ] Week 1-2: OSS trust, fixtures, release quality
+- [ ] Week 3-4: OCR review workflow
+- [ ] Week 5-6: Offline/PWA and privacy proof
+- [ ] Week 7-8: Extensibility and local worker backends
+
 ## Data shape
 
 - [ ] Table screenshot
@@ -25,4 +32,3 @@ What should Screenshot-to-Spreadsheet do?
 ## Privacy note
 
 Please describe the sample using synthetic or redacted data only.
-

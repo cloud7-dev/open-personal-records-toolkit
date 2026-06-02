@@ -4,6 +4,12 @@ Screenshot-to-Spreadsheet is a local-first web app for turning screenshots, chat
 
 한국어 요약: Screenshot-to-Spreadsheet는 캡처 이미지, 카톡 정산 메시지, 거래표 이미지를 브라우저 안에서 OCR로 읽고 검수 가능한 표로 바꾼 뒤 CSV/XLSX로 내보내는 로컬 우선 웹앱입니다. 앱 서버로 이미지를 업로드하지 않는 것을 기본 원칙으로 삼고, 사용자는 낮은 신뢰도 셀과 민감해 보이는 숫자를 확인한 뒤 Excel, Google Sheets, Numbers에서 열 수 있는 파일로 저장할 수 있습니다.
 
+## Why this matters
+
+Many useful spreadsheets are trapped inside screenshots: KakaoTalk settlement messages, bank or marketplace transaction lists, internal dashboards, and quick comparison tables. Uploading those images to a random converter is often unacceptable because they can contain names, account-like numbers, phone numbers, customer data, and private prices.
+
+Screenshot-to-Spreadsheet focuses on the review workflow, not blind automation: extract locally, highlight uncertain cells, mask sensitive-looking values, let the user fix the grid, and export CSV/XLSX with a review log.
+
 ![Desktop QA screenshot](docs/qa-desktop-1440x960.png)
 
 ## Current MVP
@@ -13,7 +19,10 @@ Screenshot-to-Spreadsheet is a local-first web app for turning screenshots, chat
 - Parse plain/OCR text in three modes: table screenshot, Kakao-style settlement, and transaction list.
 - Review extracted data in an editable grid.
 - Highlight low-confidence and sensitive-looking cells.
+- Step through low-confidence cells with a review queue.
+- Apply browser-local crop/rotate/grayscale/contrast preprocessing before OCR.
 - Export CSV and XLSX, including a `review_log` sheet for XLSX.
+- Run synthetic parser regression fixtures in CI.
 - Use synthetic sample data only; no real chat, bank, or account screenshots are included.
 - Switch the app UI between Korean and English.
 
@@ -48,24 +57,50 @@ Browser QA on macOS with Chrome installed:
 npm run qa:browser
 ```
 
-## Roadmap
+## 8-week roadmap
 
-- Bundle Korean/English OCR assets for offline PWA mode.
-- Add crop handles, deskew, and image preprocessing controls.
-- Add pluggable local backends for img2table, PaddleOCR, or Surya.
-- Add parser regression fixtures for Korean settlement and transaction screenshots.
-- Add redaction presets for phone, account, order, and customer identifiers.
-- Add batch mode for multiple screenshots.
+### Week 1-2: OSS trust and product quality
+
+- Standard Apache-2.0 license recognition on GitHub.
+- Synthetic parser fixtures for table screenshots, Kakao-style settlement text, and transaction lists.
+- Parser regression tests in CI.
+- CSV/XLSX export smoke coverage and QA screenshots.
+- Clean issue templates, security policy, contribution guide, labels, roadmap issues, and a `v0.2.0` release.
+
+### Week 3-4: OCR review workflow
+
+- Crop preview, rotate, grayscale, and contrast controls.
+- Low-confidence cell review queue.
+- Validation presets for amount totals, missing dates, duplicate rows/amounts, and sensitive-looking numbers.
+- Clearer XLSX `review_log` output for correction and warning review.
+
+### Week 5-6: Offline/PWA and privacy proof
+
+- PWA install path and offline app shell.
+- OCR asset caching strategy for Korean/English language data.
+- Network/privacy proof documentation for no image upload and no telemetry.
+- Clear limits for browser-local OCR accuracy and speed.
+
+### Week 7-8: Extensibility and community contribution
+
+- Optional local worker backend design for img2table, PaddleOCR, and Surya.
+- Benchmark fixtures and expected outputs for parser contributions.
+- Parser contribution guide for Korean settlement and transaction data shapes.
+- `v0.3.0` release and launch materials for Show HN, Disquiet, r/selfhosted, and r/opensource.
 
 ## Research and QA
 
 - [OSS positioning research](docs/oss-research.md)
 - [한국어 리서치](docs/oss-research-ko.md)
+- [Demo script](docs/demo-script.md)
+- [Privacy proof](docs/privacy-proof.md)
+- [Local worker backend plan](docs/local-worker-backend.md)
 - [Desktop QA screenshot](docs/qa-desktop-1440x960.png)
 - [Mobile QA screenshot](docs/qa-mobile-390x840.png)
 - [Automated QA report](docs/qa-report.json)
 - [Feature review](FEATURE_REVIEW.md)
 - [Publish checklist](PUBLISH.md)
+- [Changelog](CHANGELOG.md)
 
 ## Contributing and security
 

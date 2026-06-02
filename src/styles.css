@@ -309,6 +309,24 @@ select {
   font-weight: 650;
 }
 
+.preprocess-box,
+.review-queue {
+  display: grid;
+  gap: 10px;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+}
+
+.queue-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .explanation-box ul {
   margin: 0;
   padding-left: 18px;
@@ -534,6 +552,12 @@ textarea {
   background: #fbfcfc;
 }
 
+.grid-cell.review-focus {
+  outline: 3px solid rgba(183, 106, 0, 0.35);
+  border-color: var(--warning);
+  background: #fff8e8;
+}
+
 .validation-panel,
 .export-panel {
   box-shadow: none;
@@ -631,6 +655,7 @@ textarea {
   }
 
   .toolbar-actions,
+  .queue-actions,
   .export-panel {
     width: 100%;
     grid-template-columns: 1fr;

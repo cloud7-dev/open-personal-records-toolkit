@@ -2,6 +2,7 @@ import type { CellConfidence, DataGrid, ExtractionMode } from "../types";
 
 const amountPattern = /[-+]?\d[\d,]*(?:\.\d+)?\s*(?:원|krw)?/i;
 const datePattern = /\d{4}[.-]\d{1,2}[.-]\d{1,2}|\d{1,2}[/-]\d{1,2}/;
+const phoneLikePattern = /01\d[-\s]?\d{3,4}[-\s]?\d{4}/g;
 
 const confidenceFor = (value: string): CellConfidence => {
   if (!value.trim()) return "low";
@@ -57,7 +58,11 @@ const parseSettlement = (lines: string[]): DataGrid => {
       : /(미납|대기|요청|unpaid|pending)/i.test(line)
         ? "미납"
         : "";
-    const withoutAmount = line.replace(amountPattern, "").replace(/카톡\s*정산/g, "").trim();
+    const withoutAmount = line
+      .replace(amountPattern, "")
+      .replace(/카톡\s*정산/g, "")
+      .replace(/완료|입금|보냄|paid|미납|대기|요청|unpaid|pending/gi, "")
+      .trim();
     const pieces = withoutAmount.split(/\s+/).filter(Boolean);
     const name = pieces[0] ?? "";
     const memo = pieces.slice(1).join(" ");
@@ -85,7 +90,8 @@ const parseTransactions = (lines: string[]): DataGrid => {
 
   lines.forEach((line, index) => {
     const date = line.match(datePattern)?.[0] ?? "";
-    const amounts = [...line.matchAll(new RegExp(amountPattern, "gi"))].map((match) =>
+    const amountSource = line.replace(datePattern, " ").replace(phoneLikePattern, " ");
+    const amounts = [...amountSource.matchAll(new RegExp(amountPattern, "gi"))].map((match) =>
       normalizeAmount(match[0])
     );
     const direction = /(입금|credit|deposit)/i.test(line)
@@ -95,6 +101,7 @@ const parseTransactions = (lines: string[]): DataGrid => {
         : "";
     const description = line
       .replace(datePattern, "")
+      .replace(phoneLikePattern, "")
       .replace(new RegExp(amountPattern, "gi"), "")
       .replace(/입금|출금|잔액|credit|debit|deposit|withdrawal/gi, "")
       .trim();

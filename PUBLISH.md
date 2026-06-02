@@ -6,6 +6,7 @@ The repository has been published publicly.
 - Visibility: public
 - Default branch: `main`
 - Initial published commit: `2a3c323 Build local-first screenshot spreadsheet MVP`
+- Current release target: `v0.2.0`
 
 ## Verified locally
 
@@ -15,6 +16,18 @@ npm run qa:browser
 ```
 
 The browser QA writes evidence to `docs/qa-report.json`, `docs/qa-desktop-1440x960.png`, and `docs/qa-mobile-390x840.png`.
+
+## v0.2.0 public signals
+
+Before or during release:
+
+- Apache-2.0 license is recognized by GitHub.
+- Discussions are enabled.
+- Labels exist for `good first issue`, `help wanted`, `privacy`, `parser`, `ocr`, `roadmap`, and `release`.
+- Roadmap issues exist for weeks 1-8.
+- `CHANGELOG.md` contains v0.2.0 notes.
+- README links demo script, privacy proof, and local worker backend plan.
+- CI runs `npm run verify`.
 
 ## Publish notes
 

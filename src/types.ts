@@ -15,6 +15,13 @@ export type DataGrid = GridCell[][];
 
 export interface ValidationIssue {
   id: string;
+  code:
+    | "low_confidence"
+    | "sensitive_value"
+    | "amount_sum"
+    | "missing_date"
+    | "duplicate_row"
+    | "duplicate_amount";
   severity: "warning" | "error";
   message: string;
   row?: number;

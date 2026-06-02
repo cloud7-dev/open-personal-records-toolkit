@@ -1,0 +1,13 @@
+{
+  "mode": "transactions",
+  "description": "Synthetic transaction list with missing date, duplicate amount, and sensitive-looking source line",
+  "input": "2026-06-01 입금 스타상사 55,000원 잔액 1,055,000원\n2026-06-02 출금 카페 5,500원 잔액 1,049,500원\n출금 택시 5,500원 잔액 1,044,000원\n2026-06-03 출금 010-1234-5678 배송비 3,000원 잔액 1,041,000원",
+  "expectedRows": [
+    ["date", "description", "direction", "amount", "balance", "source_line"],
+    ["2026-06-01", "스타상사", "입금", "55000", "1055000", "2026-06-01 입금 스타상사 55,000원 잔액 1,055,000원"],
+    ["2026-06-02", "카페", "출금", "5500", "1049500", "2026-06-02 출금 카페 5,500원 잔액 1,049,500원"],
+    ["", "택시", "출금", "5500", "1044000", "출금 택시 5,500원 잔액 1,044,000원"],
+    ["2026-06-03", "배송비", "출금", "3000", "1041000", "2026-06-03 출금 010-1234-5678 배송비 3,000원 잔액 1,041,000원"]
+  ],
+  "expectedIssueCodes": ["amount_sum", "duplicate_amount", "low_confidence", "missing_date", "sensitive_value"]
+}

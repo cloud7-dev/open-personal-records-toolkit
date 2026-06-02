@@ -2,7 +2,8 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const appUrl = process.env.APP_URL ?? "http://127.0.0.1:5173/";
+const appPort = process.env.APP_PORT ?? "5179";
+const appUrl = process.env.APP_URL ?? `http://127.0.0.1:${appPort}/`;
 const chromePath =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const outputDir = new URL("../outputs/", import.meta.url).pathname;
@@ -44,7 +45,7 @@ const ensureAppServer = async () => {
     // Start a local Vite server below.
   }
 
-  appServer = spawn("npm", ["run", "dev"], {
+  appServer = spawn("npm", ["run", "dev", "--", "--port", appPort, "--strictPort"], {
     cwd: new URL("../", import.meta.url).pathname,
     stdio: "ignore"
   });

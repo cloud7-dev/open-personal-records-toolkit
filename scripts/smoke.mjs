@@ -1,35 +1,64 @@
-const amountPattern = /[-+]?\d[\d,]*(?:\.\d+)?\s*(?:원|krw)?/i;
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const parseSettlement = (lines) => {
-  const rows = [["name", "amount", "memo", "status", "source_line"]];
-  for (const line of lines) {
-    const amount = line.match(amountPattern)?.[0] ?? "";
-    const status = /(완료|입금|보냄|paid)/i.test(line)
-      ? "완료"
-      : /(미납|대기|요청|unpaid|pending)/i.test(line)
-        ? "미납"
-        : "";
-    const withoutAmount = line.replace(amountPattern, "").replace(/카톡\s*정산/g, "").trim();
-    const pieces = withoutAmount.split(/\s+/).filter(Boolean);
-    if (!amount && !pieces[0]) continue;
-    rows.push([pieces[0] ?? "", amount.replace(/[^\d.+-]/g, ""), pieces.slice(1).join(" "), status, line]);
+const root = resolve(new URL("../", import.meta.url).pathname);
+const buildDir = "/private/tmp/screenshot-to-spreadsheet-fixture-build";
+const fixtureDir = join(root, "fixtures/parser");
+
+rmSync(buildDir, { recursive: true, force: true });
+mkdirSync(buildDir, { recursive: true });
+
+const tsc = spawnSync(
+  join(root, "node_modules/.bin/tsc"),
+  [
+    "src/lib/parser.ts",
+    "src/lib/validation.ts",
+    "--target",
+    "ES2022",
+    "--module",
+    "ES2022",
+    "--moduleResolution",
+    "Bundler",
+    "--outDir",
+    buildDir,
+    "--skipLibCheck",
+    "--strict",
+    "--noEmit",
+    "false"
+  ],
+  { cwd: root, encoding: "utf8" }
+);
+
+if (tsc.status !== 0) {
+  throw new Error(`fixture build failed\n${tsc.stdout}\n${tsc.stderr}`);
+}
+
+const { parseTextToGrid, gridToRows } = await import(
+  pathToFileURL(join(buildDir, "lib/parser.js")).href
+);
+const { validateGrid } = await import(pathToFileURL(join(buildDir, "lib/validation.js")).href);
+
+const fixtureFiles = readdirSync(fixtureDir).filter((file) => file.endsWith(".json")).sort();
+
+const assertDeepEqual = (actual, expected, label) => {
+  const actualJson = JSON.stringify(actual);
+  const expectedJson = JSON.stringify(expected);
+  if (actualJson !== expectedJson) {
+    throw new Error(`${label}\nexpected: ${expectedJson}\nactual:   ${actualJson}`);
   }
-  return rows;
 };
 
-const rows = parseSettlement([
-  "민수 점심 18,000원 완료",
-  "지연 커피 6,500원 미납",
-  "현우 택시비 12,400원 완료"
-]);
+for (const fixtureFile of fixtureFiles) {
+  const fixture = JSON.parse(readFileSync(join(fixtureDir, fixtureFile), "utf8"));
+  const grid = parseTextToGrid(fixture.input, fixture.mode);
+  const rows = gridToRows(grid);
+  assertDeepEqual(rows, fixture.expectedRows, `${basename(fixtureFile)} rows`);
 
-if (rows.length !== 4) {
-  throw new Error(`Expected 4 rows, got ${rows.length}`);
+  const issueCodes = [...new Set(validateGrid(grid).map((issue) => issue.code))].sort();
+  const expectedIssueCodes = [...fixture.expectedIssueCodes].sort();
+  assertDeepEqual(issueCodes, expectedIssueCodes, `${basename(fixtureFile)} validation issue codes`);
 }
 
-const total = rows.slice(1).reduce((sum, row) => sum + Number(row[1]), 0);
-if (total !== 36900) {
-  throw new Error(`Expected total 36900, got ${total}`);
-}
-
-console.log("smoke ok: settlement parser produced 3 rows and total 36900");
+console.log(`smoke ok: ${fixtureFiles.length} parser fixtures passed`);

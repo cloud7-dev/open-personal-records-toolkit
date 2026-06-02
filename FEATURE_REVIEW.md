@@ -16,15 +16,19 @@
 ## Good additions for the next milestone
 
 - Offline OCR asset pack: bundle Korean and English assets so the privacy promise is stronger and demos work without network.
-- Crop and preprocessing tools: crop, rotate, contrast, grayscale, binarize, and deskew before OCR.
 - Table line editor: draggable row/column guides so users can fix broken structure before parsing.
-- Confidence review queue: jump through only low-confidence cells instead of scanning the whole grid.
-- Validation presets: settlement total, transaction balance continuity, duplicate amount/date detection, and required column checks.
-- Redaction mode: mask phone/account/order/customer identifiers before screenshots are shared in issues.
-- Parser fixture suite: synthetic Korean settlement and transaction screenshots with expected CSV outputs.
+- Redaction presets: mask phone/account/order/customer identifiers before screenshots are shared in issues.
 - Optional local worker: connect img2table/PaddleOCR/Surya for users who need stronger extraction and accept local setup.
 - PWA install: offline app shell, local cache, and file-handling shortcuts.
 - Export templates: CSV/XLSX profiles for Excel, Google Sheets, Numbers, and accounting import formats.
+
+## Implemented in v0.2.0
+
+- Basic image preprocessing controls: center crop, rotate, grayscale, and contrast.
+- Confidence review queue for low-confidence cells.
+- Validation presets for amount totals, missing dates, duplicate rows, duplicate amounts, and sensitive-looking values.
+- Parser fixture suite for table screenshots, Kakao-style settlement, and transaction lists.
+- Public docs for demo script, privacy proof, and optional local worker backend planning.
 
 ## Not recommended for the first release
 
