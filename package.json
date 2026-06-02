@@ -11,8 +11,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "smoke": "node scripts/smoke.mjs",
     "fixtures": "node scripts/smoke.mjs",
+    "privacy:check": "node scripts/privacy-check.mjs",
     "qa:browser": "node scripts/qa-browser.mjs",
-    "verify": "npm run build && npm run smoke"
+    "verify": "npm run build && npm run smoke && npm run privacy:check"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.1.1",

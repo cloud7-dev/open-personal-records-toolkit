@@ -21,7 +21,9 @@ Screenshot-to-Spreadsheet focuses on the review workflow, not blind automation: 
 - Highlight low-confidence and sensitive-looking cells.
 - Apply browser-local crop/rotate/grayscale/contrast preprocessing before OCR.
 - Export CSV and XLSX, including a `review_log` sheet for XLSX.
+- Register a production service worker and web app manifest for an offline/PWA app shell.
 - Run synthetic parser regression fixtures in CI.
+- Run a privacy check in CI to block upload/telemetry-style browser APIs from app code.
 - Use synthetic sample data only; no real chat, bank, or account screenshots are included.
 - Switch the app UI between Korean and English.
 
@@ -48,6 +50,12 @@ Build and smoke test:
 
 ```bash
 npm run verify
+```
+
+Privacy-only check:
+
+```bash
+npm run privacy:check
 ```
 
 Browser QA on macOS with Chrome installed:
@@ -77,7 +85,7 @@ npm run qa:browser
 
 - PWA install path and offline app shell.
 - OCR asset caching strategy for Korean/English language data.
-- Network/privacy proof documentation for no image upload and no telemetry.
+- Network/privacy proof documentation and CI checks for no image upload and no telemetry.
 - Clear limits for browser-local OCR accuracy and speed.
 
 ### Week 7-8: Extensibility and community contribution

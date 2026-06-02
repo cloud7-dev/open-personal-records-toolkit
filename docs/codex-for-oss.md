@@ -17,6 +17,8 @@ Screenshot-to-Spreadsheet is a strong fit for OpenAI Codex for OSS because the p
 - CI runs build, smoke tests, fixture regression, and browser QA.
 - Synthetic parser fixtures cover table screenshots, Kakao-style settlement text, and transaction lists.
 - QA evidence includes desktop and mobile screenshots plus CSV/XLSX export checks.
+- `npm run verify` includes a privacy check that blocks upload/telemetry-style browser APIs from app code.
+- A production web app manifest and service worker provide the first offline/PWA app-shell path.
 - GitHub issues, labels, release notes, contribution guide, security policy, and Discussions are prepared for public participation.
 
 ## High-leverage Codex tasks
@@ -24,6 +26,7 @@ Screenshot-to-Spreadsheet is a strong fit for OpenAI Codex for OSS because the p
 - Review parser pull requests for edge cases and fixture quality.
 - Generate additional synthetic fixtures for settlement, receipts, statements, invoices, marketplace sales, and dashboard tables.
 - Check that new OCR/preprocessing code does not introduce network upload paths or telemetry.
+- Expand privacy checks into browser-level network assertions for release QA.
 - Draft release QA checklists and summarize browser QA evidence.
 - Help maintain issue triage by classifying reports into OCR, parser, export, privacy, docs, or roadmap work.
 
