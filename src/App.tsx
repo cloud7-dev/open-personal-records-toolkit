@@ -95,6 +95,7 @@ export default function App() {
   const [maskSensitive, setMaskSensitive] = useState(true);
   const [preprocess, setPreprocess] = useState<PreprocessSettings>(defaultPreprocess);
   const [reviewCursor, setReviewCursor] = useState(0);
+  const [activeMobileView, setActiveMobileView] = useState<"setup" | "source" | "review">("setup");
   const inputRef = useRef<HTMLInputElement>(null);
   const copy = uiCopy[uiLanguage];
 
@@ -112,6 +113,10 @@ export default function App() {
     () => grid.flat().filter((cell) => cell.confidence === "low").length,
     [grid]
   );
+  const rowCountText = uiLanguage === "ko" ? `${grid.length}${copy.rowsDetected}` : `${grid.length} ${copy.rowsDetected}`;
+  const focusedCellText = focusedCell
+    ? `R${focusedCell.row + 1} C${focusedCell.col + 1}: ${focusedCell.message}`
+    : copy.noReviewQueue;
 
   useEffect(() => {
     setReviewCursor(0);
@@ -249,8 +254,25 @@ export default function App() {
         </div>
       </header>
 
+      <nav className="mobile-tabs" aria-label={copy.mobileSections}>
+        {[
+          ["setup", copy.setupTab],
+          ["source", copy.sourceTab],
+          ["review", copy.reviewTab]
+        ].map(([id, label]) => (
+          <button
+            className={`mobile-tab ${activeMobileView === id ? "active" : ""}`}
+            key={id}
+            type="button"
+            onClick={() => setActiveMobileView(id as "setup" | "source" | "review")}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
       <main className="workspace">
-        <aside className="side-panel left-panel">
+        <aside className={`side-panel left-panel setup-panel mobile-view ${activeMobileView === "setup" ? "mobile-visible" : ""}`}>
           <section className="panel-section">
             <div className="section-title">
               <FileImage size={16} />
@@ -410,21 +432,9 @@ export default function App() {
               {copy.maskSensitive}
             </label>
           </section>
-
-          <section className="panel-section explanation-box">
-            <div className="section-title">
-              <ShieldCheck size={16} />
-              <span>{copy.explanationTitle}</span>
-            </div>
-            <ul>
-              {copy.explanationItems.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
         </aside>
 
-        <section className="canvas-panel">
+        <section className={`canvas-panel source-panel mobile-view ${activeMobileView === "source" ? "mobile-visible" : ""}`}>
           <div className="canvas-toolbar">
             <div>
               <h2>{copy.sourceWorkspace}</h2>
@@ -483,31 +493,56 @@ export default function App() {
           </div>
         </section>
 
-        <aside className="side-panel right-panel">
-          <section className="panel-section result-header">
-            <div>
-              <div className="section-title">
-                <Grid3X3 size={16} />
-                <span>{copy.reviewGrid}</span>
+        <aside className={`side-panel right-panel review-panel mobile-view ${activeMobileView === "review" ? "mobile-visible" : ""}`}>
+          <section className="review-workspace">
+            <div className="review-toolbar">
+              <div>
+                <div className="section-title">
+                  <Grid3X3 size={16} />
+                  <span>{copy.reviewWorkspace}</span>
+                </div>
+                <p>{copy.reviewHint}</p>
               </div>
-              <p>{uiLanguage === "ko" ? `${grid.length}${copy.rowsDetected}` : `${grid.length} ${copy.rowsDetected}`}</p>
+              <div className="review-export-actions">
+                <button className="primary-button" type="button" onClick={() => exportCsv(grid)}>
+                  <Download size={17} />
+                  {copy.exportCsv}
+                </button>
+                <button
+                  className="secondary-button"
+                  type="button"
+                  onClick={() => exportXlsx(grid, makeReviewRows(issues))}
+                >
+                  <Download size={17} />
+                  {copy.exportXlsx}
+                </button>
+              </div>
             </div>
-            <div className="metric-stack">
-              <strong>{lowConfidenceCount}</strong>
-              <span>{copy.lowConfidence}</span>
-            </div>
-          </section>
 
-          <section className="panel-section review-queue">
-            <div className="section-title">
-              <AlertTriangle size={16} />
-              <span>{copy.reviewQueue}</span>
+            <div className="review-summary">
+              <div className="summary-card">
+                <strong>{grid.length}</strong>
+                <span className="review-count">{rowCountText}</span>
+              </div>
+              <div className="summary-card warn">
+                <strong>{lowConfidenceCount}</strong>
+                <span>{copy.needsReview}</span>
+              </div>
+              <div className="summary-card">
+                <strong>{issues.length}</strong>
+                <span>{copy.warnings}</span>
+              </div>
             </div>
-            {focusedCell ? (
-              <>
-                <p className="muted-text">
-                  R{focusedCell.row + 1} C{focusedCell.col + 1}: {focusedCell.message}
-                </p>
+
+            <div className="review-focus-bar">
+              <div>
+                <div className="section-title compact-title">
+                  <AlertTriangle size={16} />
+                  <span>{copy.reviewSummary}</span>
+                </div>
+                <p className={focusedCell ? "muted-text" : "ok-text"}>{focusedCellText}</p>
+              </div>
+              {focusedCell ? (
                 <div className="queue-actions">
                   <button
                     className="secondary-button"
@@ -526,67 +561,50 @@ export default function App() {
                     {copy.nextIssue}
                   </button>
                 </div>
-              </>
-            ) : (
-              <p className="ok-text">{copy.noReviewQueue}</p>
-            )}
-          </section>
-
-          <section className="grid-section">
-            <EditableGrid
-              grid={grid}
-              onUpdate={updateCell}
-              maskSensitive={maskSensitive}
-              focusedCell={focusedCell}
-            />
-          </section>
-
-          <section className="panel-section validation-panel">
-            <div className="section-title">
-              <AlertTriangle size={16} />
-              <span>{copy.validation}</span>
+              ) : null}
             </div>
-            <div className="issue-list">
-              {issues.length === 0 ? (
-                <p className="ok-text">{copy.noWarnings}</p>
-              ) : (
-                issues.slice(0, 5).map((issue) => (
-                  <div className={`issue ${issue.severity}`} key={issue.id}>
-                    {issue.message}
-                  </div>
-                ))
-              )}
+
+            <div className="grid-section review-grid-section">
+              <EditableGrid
+                grid={grid}
+                onUpdate={updateCell}
+                maskSensitive={maskSensitive}
+                focusedCell={focusedCell}
+              />
             </div>
-          </section>
 
-          <section className="panel-section export-panel">
-            <button className="primary-button" type="button" onClick={() => exportCsv(grid)}>
-              <Download size={17} />
-              {copy.exportCsv}
-            </button>
-            <button
-              className="secondary-button"
-              type="button"
-              onClick={() => exportXlsx(grid, makeReviewRows(issues))}
-            >
-              <Download size={17} />
-              {copy.exportXlsx}
-            </button>
-          </section>
-
-          {ocrResult ? (
-            <section className="panel-section token-panel">
+            <div className="validation-inline">
               <div className="section-title">
-                <ScanLine size={16} />
-                <span>{copy.ocrTokens}</span>
+                <AlertTriangle size={16} />
+                <span>{copy.validation}</span>
               </div>
-              <p>
+              <div className="issue-list">
+                {issues.length === 0 ? (
+                  <p className="ok-text">{copy.noWarnings}</p>
+                ) : (
+                  issues.slice(0, 5).map((issue) => (
+                    <div className={`issue ${issue.severity}`} key={issue.id}>
+                      {issue.message}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {ocrResult ? (
+              <div className="token-panel">
+                <div className="section-title">
+                  <ScanLine size={16} />
+                  <span>{copy.ocrTokens}</span>
+                </div>
+                <p>
                 {uiLanguage === "ko"
                   ? `${ocrResult.tokens.length}${copy.tokensCaptured}`
                   : `${ocrResult.tokens.length} ${copy.tokensCaptured}`}
-              </p>
-            </section>
-          ) : null}
+                </p>
+              </div>
+            ) : null}
+          </section>
         </aside>
       </main>
     </div>

@@ -8,7 +8,7 @@ This public demo uses synthetic data only. Do not record real KakaoTalk, bank, c
 2. Point out the privacy indicator: no image upload, no telemetry, local export.
 3. Load the synthetic sample for each mode.
 4. Parse text to grid.
-5. Use the review queue to step through low-confidence cells.
+5. Use the unified review workspace to step through low-confidence cells and warnings.
 6. Toggle sensitive-number masking.
 7. Export CSV and XLSX.
 8. Open the XLSX and show both `data` and `review_log`.
@@ -21,6 +21,7 @@ Expected demo outcome:
 
 - rows and columns appear in the editable grid
 - amount total validation appears
+- review summary, warnings, grid editing, and export actions stay in one workspace
 - CSV export contains normal spreadsheet rows
 - XLSX export contains a `review_log` sheet
 

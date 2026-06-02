@@ -17,9 +17,8 @@ Screenshot-to-Spreadsheet focuses on the review workflow, not blind automation: 
 - Paste or drag-drop an image into the browser.
 - Run browser OCR with Tesseract.js.
 - Parse plain/OCR text in three modes: table screenshot, Kakao-style settlement, and transaction list.
-- Review extracted data in an editable grid.
+- Review extracted data in a unified review workspace with the grid, warnings, low-confidence navigation, and export actions in one place.
 - Highlight low-confidence and sensitive-looking cells.
-- Step through low-confidence cells with a review queue.
 - Apply browser-local crop/rotate/grayscale/contrast preprocessing before OCR.
 - Export CSV and XLSX, including a `review_log` sheet for XLSX.
 - Run synthetic parser regression fixtures in CI.
@@ -70,7 +69,7 @@ npm run qa:browser
 ### Week 3-4: OCR review workflow
 
 - Crop preview, rotate, grayscale, and contrast controls.
-- Low-confidence cell review queue.
+- Unified review workspace for low-confidence navigation, validation warnings, grid editing, and export.
 - Validation presets for amount totals, missing dates, duplicate rows/amounts, and sensitive-looking numbers.
 - Clearer XLSX `review_log` output for correction and warning review.
 
@@ -93,6 +92,8 @@ npm run qa:browser
 - [OSS positioning research](docs/oss-research.md)
 - [한국어 리서치](docs/oss-research-ko.md)
 - [Demo script](docs/demo-script.md)
+- [Benchmark fixtures](docs/benchmark.md)
+- [Codex for OSS fit](docs/codex-for-oss.md)
 - [Privacy proof](docs/privacy-proof.md)
 - [Local worker backend plan](docs/local-worker-backend.md)
 - [Desktop QA screenshot](docs/qa-desktop-1440x960.png)

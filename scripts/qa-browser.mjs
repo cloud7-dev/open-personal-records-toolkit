@@ -172,7 +172,7 @@ try {
     returnByValue: true,
     expression: `(() => ({
       selectedMode: document.querySelector('.mode-button.selected')?.textContent,
-      rowsText: document.querySelector('.result-header p')?.textContent,
+      rowsText: document.querySelector('.review-count')?.textContent,
       firstCells: [...document.querySelectorAll('.grid-cell')].slice(0, 8).map((input) => input.value),
       issues: document.querySelectorAll('.issue').length
     }))()`
@@ -208,6 +208,10 @@ try {
   });
   await send("Page.navigate", { url: appUrl });
   await sleep(600);
+  await send("Runtime.evaluate", {
+    expression: `[...document.querySelectorAll('.mobile-tab')].find((button) => /Review|검수/.test(button.textContent))?.click()`
+  });
+  await sleep(150);
   const mobileState = await send("Runtime.evaluate", {
     returnByValue: true,
     expression: `(() => ({
@@ -215,6 +219,7 @@ try {
       height: window.innerHeight,
       pageOverflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       h1Visible: !!document.querySelector('h1'),
+      activeMobileTab: document.querySelector('.mobile-tab.active')?.textContent?.trim(),
       exportVisible: [...document.querySelectorAll('button')].some((button) => /Export XLSX|XLSX 내보내기/.test(button.textContent))
     }))()`
   });
