@@ -1,0 +1,251 @@
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const appUrl = process.env.APP_URL ?? "http://127.0.0.1:5173/";
+const chromePath =
+  process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const outputDir = new URL("../outputs/", import.meta.url).pathname;
+const downloadDir = "/private/tmp/screenshot-to-spreadsheet-downloads";
+const profileDir = "/private/tmp/screenshot-to-spreadsheet-chrome-profile";
+const port = 9335;
+let appServer = null;
+
+mkdirSync(outputDir, { recursive: true });
+rmSync(downloadDir, { force: true, recursive: true });
+rmSync(profileDir, { force: true, recursive: true });
+mkdirSync(downloadDir, { recursive: true });
+
+if (!existsSync(chromePath)) {
+  throw new Error(`Chrome executable was not found at ${chromePath}`);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const waitForHttp = async (url, label) => {
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const response = await fetch(url, { method: "HEAD" });
+      if (response.ok) return;
+    } catch {
+      // Retry until the process has finished starting.
+    }
+    await sleep(250);
+  }
+  throw new Error(`${label} did not become reachable at ${url}`);
+};
+
+const ensureAppServer = async () => {
+  try {
+    const response = await fetch(appUrl, { method: "HEAD" });
+    if (response.ok) return;
+  } catch {
+    // Start a local Vite server below.
+  }
+
+  appServer = spawn("npm", ["run", "dev"], {
+    cwd: new URL("../", import.meta.url).pathname,
+    stdio: "ignore"
+  });
+  await waitForHttp(appUrl, "App server");
+};
+
+await ensureAppServer();
+
+const chrome = spawn(
+  chromePath,
+  [
+    "--headless=new",
+    "--disable-gpu",
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${profileDir}`,
+    "about:blank"
+  ],
+  { stdio: "ignore" }
+);
+
+const getJson = async (url, options) => {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
+  return response.json();
+};
+
+const waitForChrome = async () => {
+  for (let i = 0; i < 50; i += 1) {
+    try {
+      await getJson(`http://127.0.0.1:${port}/json/version`);
+      return;
+    } catch {
+      await sleep(200);
+    }
+  }
+  throw new Error("Chrome did not start");
+};
+
+const connect = async () => {
+  await waitForChrome();
+  const page = await getJson(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(appUrl)}`, {
+    method: "PUT"
+  });
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  const pending = new Map();
+  let id = 0;
+  ws.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      const { resolve, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(JSON.stringify(message.error)));
+      else resolve(message.result);
+    }
+  };
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = reject;
+  });
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const requestId = ++id;
+      pending.set(requestId, { resolve, reject });
+      ws.send(JSON.stringify({ id: requestId, method, params }));
+    });
+  return { ws, send };
+};
+
+const waitForFile = async (extension) => {
+  for (let i = 0; i < 40; i += 1) {
+    const file = readdirSync(downloadDir).find((name) => name.endsWith(extension));
+    if (file && !file.endsWith(".crdownload")) return join(downloadDir, file);
+    await sleep(250);
+  }
+  throw new Error(`Downloaded ${extension} file was not created`);
+};
+
+try {
+  const { ws, send } = await connect();
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Browser.setDownloadBehavior", {
+    behavior: "allow",
+    downloadPath: downloadDir
+  });
+
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1440,
+    height: 960,
+    deviceScaleFactor: 1,
+    mobile: false
+  });
+  await send("Page.navigate", { url: appUrl });
+  await sleep(600);
+
+  const desktopState = await send("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `(() => ({
+      title: document.title,
+      h1: document.querySelector('h1')?.textContent,
+      gridInputs: document.querySelectorAll('.grid-cell').length,
+      issues: document.querySelectorAll('.issue').length,
+      buttons: [...document.querySelectorAll('button')].map((button) => button.textContent.trim()),
+      pageOverflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth
+    }))()`
+  });
+
+  const desktopShot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
+  writeFileSync(
+    join(outputDir, "qa-desktop-1440x960.png"),
+    Buffer.from(desktopShot.data, "base64")
+  );
+
+  await send("Runtime.evaluate", {
+    expression: `document.querySelectorAll('button')[2].click()`
+  });
+  await sleep(150);
+  await send("Runtime.evaluate", {
+    expression: `[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Parse text to grid')).click()`
+  });
+  await sleep(150);
+
+  const transactionState = await send("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `(() => ({
+      selectedMode: document.querySelector('.mode-button.selected')?.textContent,
+      rowsText: document.querySelector('.result-header p')?.textContent,
+      firstCells: [...document.querySelectorAll('.grid-cell')].slice(0, 8).map((input) => input.value),
+      issues: document.querySelectorAll('.issue').length
+    }))()`
+  });
+
+  await send("Runtime.evaluate", {
+    expression: `[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Export CSV')).click()`
+  });
+  const csvPath = await waitForFile(".csv");
+  await send("Runtime.evaluate", {
+    expression: `[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Export XLSX')).click()`
+  });
+  const xlsxPath = await waitForFile(".xlsx");
+
+  const csvText = readFileSync(csvPath, "utf8");
+  const xlsxBytes = readFileSync(xlsxPath);
+  if (!csvText.includes("date,description,direction,amount,balance,source_line")) {
+    throw new Error("CSV header was not exported correctly");
+  }
+  if (xlsxBytes.readUInt32LE(0) !== 0x04034b50) {
+    throw new Error("XLSX is not a ZIP/OpenXML file");
+  }
+  const xlsxText = xlsxBytes.toString("utf8");
+  for (const expected of ["xl/workbook.xml", "xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml"]) {
+    if (!xlsxText.includes(expected)) throw new Error(`XLSX missing ${expected}`);
+  }
+
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 840,
+    deviceScaleFactor: 2,
+    mobile: true
+  });
+  await send("Page.navigate", { url: appUrl });
+  await sleep(600);
+  const mobileState = await send("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `(() => ({
+      width: window.innerWidth,
+      height: window.innerHeight,
+      pageOverflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      h1Visible: !!document.querySelector('h1'),
+      exportVisible: [...document.querySelectorAll('button')].some((button) => button.textContent.includes('Export XLSX'))
+    }))()`
+  });
+  const mobileShot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });
+  writeFileSync(join(outputDir, "qa-mobile-390x840.png"), Buffer.from(mobileShot.data, "base64"));
+
+  if (desktopState.result.value.pageOverflowX) throw new Error("Desktop page has horizontal overflow");
+  if (mobileState.result.value.pageOverflowX) throw new Error("Mobile page has horizontal overflow");
+
+  writeFileSync(
+    join(outputDir, "qa-report.json"),
+    JSON.stringify(
+      {
+        appUrl,
+        desktopState: desktopState.result.value,
+        transactionState: transactionState.result.value,
+        mobileState: mobileState.result.value,
+        csvPath,
+        xlsxPath,
+        screenshots: ["qa-desktop-1440x960.png", "qa-mobile-390x840.png"]
+      },
+      null,
+      2
+    )
+  );
+
+  ws.close();
+  chrome.kill("SIGTERM");
+  appServer?.kill("SIGTERM");
+  console.log("qa ok");
+} catch (error) {
+  chrome.kill("SIGTERM");
+  appServer?.kill("SIGTERM");
+  console.error(error);
+  process.exit(1);
+}

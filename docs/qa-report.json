@@ -1,0 +1,49 @@
+{
+  "appUrl": "http://127.0.0.1:5173/",
+  "desktopState": {
+    "title": "Screenshot-to-Spreadsheet",
+    "h1": "Screenshot-to-Spreadsheet",
+    "gridInputs": 12,
+    "issues": 3,
+    "buttons": [
+      "Table screenshotRows, columns, copied grids",
+      "Kakao settlementNames, amounts, status",
+      "Transaction listDates, direction, balances",
+      "Extract from image",
+      "Load sample",
+      "Reset",
+      "Parse text to grid",
+      "Export CSV",
+      "Export XLSX"
+    ],
+    "pageOverflowX": false
+  },
+  "transactionState": {
+    "selectedMode": "Transaction listDates, direction, balances",
+    "rowsText": "4 rows detected",
+    "firstCells": [
+      "date",
+      "description",
+      "direction",
+      "amount",
+      "balance",
+      "source_line",
+      "2026-06-01",
+      "스타상사"
+    ],
+    "issues": 1
+  },
+  "mobileState": {
+    "width": 390,
+    "height": 840,
+    "pageOverflowX": false,
+    "h1Visible": true,
+    "exportVisible": true
+  },
+  "csvPath": "/private/tmp/screenshot-to-spreadsheet-downloads/screenshot-to-spreadsheet.csv",
+  "xlsxPath": "/private/tmp/screenshot-to-spreadsheet-downloads/screenshot-to-spreadsheet.xlsx",
+  "screenshots": [
+    "qa-desktop-1440x960.png",
+    "qa-mobile-390x840.png"
+  ]
+}
