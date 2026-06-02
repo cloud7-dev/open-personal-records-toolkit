@@ -1,5 +1,9 @@
 # Home Memory Ledger
 
+> **Core warranty, document, and service-history ideas have been consolidated into [Return & Warranty Guardian](https://github.com/cloud7-dev/return-warranty-guardian).**
+>
+> This repository is kept as a historical home-ledger experiment. Active development for local-first receipts, warranties, document memory, service notes, multilingual UI, and V2 claim/home-history workflow now lives in `cloud7-dev/return-warranty-guardian`.
+
 Home Memory Ledger is a local-first home history app for tracking the real-life record of a home: repairs, appliances, model numbers, warranties, contractor contacts, receipts, manuals, and construction photos. It runs without uploading your private home data to a server, keeps your records exportable, and can generate a clean Home History PDF for insurance, resale, rentals, family handoff, or the next contractor visit.
 
 ## Why
