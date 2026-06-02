@@ -6,21 +6,22 @@
     "gridInputs": 12,
     "issues": 3,
     "buttons": [
-      "Table screenshotRows, columns, copied grids",
-      "Kakao settlementNames, amounts, status",
-      "Transaction listDates, direction, balances",
-      "Extract from image",
-      "Load sample",
-      "Reset",
-      "Parse text to grid",
-      "Export CSV",
-      "Export XLSX"
+      "English",
+      "표 캡처행, 열, 복사된 표 구조",
+      "카톡 정산이름, 금액, 입금 상태",
+      "거래 내역날짜, 입출금, 잔액",
+      "이미지에서 추출",
+      "샘플 불러오기",
+      "초기화",
+      "텍스트를 표로 변환",
+      "CSV 내보내기",
+      "XLSX 내보내기"
     ],
     "pageOverflowX": false
   },
   "transactionState": {
-    "selectedMode": "Transaction listDates, direction, balances",
-    "rowsText": "4 rows detected",
+    "selectedMode": "거래 내역날짜, 입출금, 잔액",
+    "rowsText": "4개 행 감지",
     "firstCells": [
       "date",
       "description",

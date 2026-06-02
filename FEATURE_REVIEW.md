@@ -1,5 +1,18 @@
 # Feature Review
 
+## Code complexity audit
+
+- `src/App.tsx` is doing a lot because the MVP is still a single-screen app. UI copy and mode labels now live in `src/data/uiCopy.ts`; the next cleanup should split the upload/OCR panel, the source workspace, and the review/export panel into separate components.
+- `src/lib/parser.ts` is intentionally simple. It uses regex and line heuristics for screenshot tables, Kakao settlement text, and transaction lists. This is not over-engineered, but it needs fixture tests before adding more parsing modes.
+- `src/lib/exporters.ts` is the most complex file. The complexity is deliberate: it creates a minimal XLSX file without the vulnerable `xlsx` package. Keep it isolated and tested rather than spreading XLSX logic through the app.
+- The docs are now meant to serve different audiences: `README.md` for users, `docs/oss-research*.md` for positioning research, this file for feature/code review, and `PUBLISH.md` for release evidence. Avoid adding more top-level docs unless a new audience truly needs one.
+
+## 한국어 메모
+
+- 현재 구조에서 가장 복잡해 보이는 부분은 XLSX 내보내기입니다. 외부 `xlsx` 패키지의 보안 리스크를 피하려고 직접 최소 OpenXML/ZIP 파일을 만드는 방식이라 복잡하지만 이유가 있는 복잡성입니다.
+- 반대로 파서와 검수 로직은 아직 MVP 수준의 단순한 구조입니다. 지금 당장 큰 추상화를 넣기보다, 샘플 이미지와 기대 CSV 결과를 늘려 회귀 테스트를 먼저 만드는 편이 낫습니다.
+- 앱 설명은 README 첫 화면과 GitHub repo description에서 해결하고, 커밋 히스토리는 후속 커밋 제목을 의미 있게 쌓는 방식이 안전합니다.
+
 ## Good additions for the next milestone
 
 - Offline OCR asset pack: bundle Korean and English assets so the privacy promise is stronger and demos work without network.

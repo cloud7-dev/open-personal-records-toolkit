@@ -1,5 +1,7 @@
 export type ExtractionMode = "table" | "settlement" | "transactions";
 
+export type UiLanguage = "ko" | "en";
+
 export type CellConfidence = "high" | "medium" | "low";
 
 export interface GridCell {

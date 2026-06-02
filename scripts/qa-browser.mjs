@@ -8,7 +8,8 @@ const chromePath =
 const outputDir = new URL("../outputs/", import.meta.url).pathname;
 const downloadDir = "/private/tmp/screenshot-to-spreadsheet-downloads";
 const profileDir = "/private/tmp/screenshot-to-spreadsheet-chrome-profile";
-const port = 9335;
+const port =
+  Number(process.env.CHROME_DEBUG_PORT) || 9300 + Math.floor(Math.random() * 500);
 let appServer = null;
 
 mkdirSync(outputDir, { recursive: true });
@@ -158,11 +159,11 @@ try {
   );
 
   await send("Runtime.evaluate", {
-    expression: `document.querySelectorAll('button')[2].click()`
+    expression: `document.querySelectorAll('.mode-button')[2].click()`
   });
   await sleep(150);
   await send("Runtime.evaluate", {
-    expression: `[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Parse text to grid')).click()`
+    expression: `[...document.querySelectorAll('button')].find((button) => /Parse text to grid|텍스트를 표로 변환/.test(button.textContent)).click()`
   });
   await sleep(150);
 
@@ -177,11 +178,11 @@ try {
   });
 
   await send("Runtime.evaluate", {
-    expression: `[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Export CSV')).click()`
+    expression: `[...document.querySelectorAll('button')].find((button) => /Export CSV|CSV 내보내기/.test(button.textContent)).click()`
   });
   const csvPath = await waitForFile(".csv");
   await send("Runtime.evaluate", {
-    expression: `[...document.querySelectorAll('button')].find((button) => button.textContent.includes('Export XLSX')).click()`
+    expression: `[...document.querySelectorAll('button')].find((button) => /Export XLSX|XLSX 내보내기/.test(button.textContent)).click()`
   });
   const xlsxPath = await waitForFile(".xlsx");
 
@@ -213,7 +214,7 @@ try {
       height: window.innerHeight,
       pageOverflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       h1Visible: !!document.querySelector('h1'),
-      exportVisible: [...document.querySelectorAll('button')].some((button) => button.textContent.includes('Export XLSX'))
+      exportVisible: [...document.querySelectorAll('button')].some((button) => /Export XLSX|XLSX 내보내기/.test(button.textContent))
     }))()`
   });
   const mobileShot = await send("Page.captureScreenshot", { format: "png", fromSurface: true });

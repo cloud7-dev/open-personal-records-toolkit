@@ -13,24 +13,20 @@ import {
   Sparkles,
   Upload
 } from "lucide-react";
-import type { DataGrid, ExtractionMode, GridCell, OcrResult, ValidationIssue } from "./types";
+import type {
+  DataGrid,
+  ExtractionMode,
+  GridCell,
+  OcrResult,
+  UiLanguage,
+  ValidationIssue
+} from "./types";
 import { sampleTextByMode, seedGrid } from "./data/samples";
+import { languageOptions, modes, type OcrLanguage, uiCopy } from "./data/uiCopy";
 import { parseTextToGrid } from "./lib/parser";
 import { validateGrid, maskSensitiveValue } from "./lib/validation";
 import { exportCsv, exportXlsx } from "./lib/exporters";
 import { runOcr } from "./lib/ocr";
-
-const modes: Array<{ id: ExtractionMode; label: string; description: string }> = [
-  { id: "table", label: "Table screenshot", description: "Rows, columns, copied grids" },
-  { id: "settlement", label: "Kakao settlement", description: "Names, amounts, status" },
-  { id: "transactions", label: "Transaction list", description: "Dates, direction, balances" }
-];
-
-const languageOptions = [
-  { value: "eng+kor", label: "Korean + English" },
-  { value: "kor", label: "Korean" },
-  { value: "eng", label: "English" }
-] as const;
 
 const makeReviewRows = (issues: ValidationIssue[]) => [
   ["severity", "message", "row", "column"],
@@ -43,18 +39,20 @@ const makeReviewRows = (issues: ValidationIssue[]) => [
 ];
 
 export default function App() {
+  const [uiLanguage, setUiLanguage] = useState<UiLanguage>("ko");
   const [mode, setMode] = useState<ExtractionMode>("settlement");
-  const [language, setLanguage] = useState<(typeof languageOptions)[number]["value"]>("eng+kor");
+  const [language, setLanguage] = useState<OcrLanguage>("eng+kor");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [rawText, setRawText] = useState(sampleTextByMode.settlement);
   const [grid, setGrid] = useState<DataGrid>(seedGrid);
   const [ocrResult, setOcrResult] = useState<OcrResult | null>(null);
-  const [ocrStatus, setOcrStatus] = useState("Idle");
+  const [ocrStatus, setOcrStatus] = useState<string>(uiCopy.ko.idle);
   const [ocrProgress, setOcrProgress] = useState(0);
   const [isRunningOcr, setIsRunningOcr] = useState(false);
   const [maskSensitive, setMaskSensitive] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
+  const copy = uiCopy[uiLanguage];
 
   const issues = useMemo(() => validateGrid(grid), [grid]);
   const lowConfidenceCount = useMemo(
@@ -86,7 +84,7 @@ export default function App() {
     setImageFile(file);
     setImageUrl(URL.createObjectURL(file));
     setOcrResult(null);
-    setOcrStatus("Image loaded locally");
+    setOcrStatus(copy.imageLoaded);
     setOcrProgress(0);
   };
 
@@ -103,12 +101,12 @@ export default function App() {
 
   const runImageOcr = async () => {
     if (!imageFile) {
-      setOcrStatus("Load or paste an image first");
+      setOcrStatus(copy.imageRequired);
       return;
     }
 
     setIsRunningOcr(true);
-    setOcrStatus("Starting OCR");
+    setOcrStatus(copy.startingOcr);
     setOcrProgress(0);
     try {
       const result = await runOcr(imageFile, language, (message, progress) => {
@@ -118,10 +116,10 @@ export default function App() {
       setOcrResult(result);
       setRawText(result.text);
       setGrid(parseTextToGrid(result.text, mode));
-      setOcrStatus(`OCR complete (${Math.round(result.confidence)} confidence)`);
+      setOcrStatus(`${copy.ocrComplete} (${Math.round(result.confidence)} confidence)`);
       setOcrProgress(100);
     } catch (error) {
-      setOcrStatus(error instanceof Error ? error.message : "OCR failed");
+      setOcrStatus(error instanceof Error ? error.message : copy.ocrFailed);
     } finally {
       setIsRunningOcr(false);
     }
@@ -143,7 +141,7 @@ export default function App() {
     const sample = sampleTextByMode[mode];
     setRawText(sample);
     setGrid(parseTextToGrid(sample, mode));
-    setOcrStatus("Synthetic sample loaded");
+    setOcrStatus(copy.sampleLoaded);
   };
 
   const reset = () => {
@@ -152,7 +150,7 @@ export default function App() {
     setRawText(sampleTextByMode.settlement);
     setGrid(seedGrid);
     setOcrResult(null);
-    setOcrStatus("Idle");
+    setOcrStatus(copy.idle);
     setOcrProgress(0);
   };
 
@@ -165,15 +163,27 @@ export default function App() {
           </div>
           <div>
             <h1>Screenshot-to-Spreadsheet</h1>
-            <p>Local-first OCR review desk</p>
+            <p>{copy.subtitle}</p>
           </div>
         </div>
         <div className="topbar-actions">
+          <button
+            className="icon-button"
+            type="button"
+            onClick={() => setUiLanguage((current) => (current === "ko" ? "en" : "ko"))}
+          >
+            {copy.languageToggle}
+          </button>
           <span className="status-pill">
             <ShieldCheck size={16} />
-            No image upload
+            {copy.noUpload}
           </span>
-          <a className="icon-button" href="https://github.com/" target="_blank" rel="noreferrer">
+          <a
+            className="icon-button"
+            href="https://github.com/cloud7-dev/screenshot-to-spreadsheet"
+            target="_blank"
+            rel="noreferrer"
+          >
             <Github size={18} />
             <span>GitHub</span>
           </a>
@@ -185,7 +195,7 @@ export default function App() {
           <section className="panel-section">
             <div className="section-title">
               <FileImage size={16} />
-              <span>Input</span>
+              <span>{copy.input}</span>
             </div>
             <div
               className="dropzone"
@@ -194,8 +204,8 @@ export default function App() {
               onClick={() => inputRef.current?.click()}
             >
               <Upload size={24} />
-              <strong>Drop image or click to browse</strong>
-              <span>Paste screenshots with Cmd/Ctrl+V</span>
+              <strong>{copy.dropStrong}</strong>
+              <span>{copy.dropHint}</span>
             </div>
             <input
               ref={inputRef}
@@ -212,10 +222,10 @@ export default function App() {
           <section className="panel-section">
             <div className="section-title">
               <ScanLine size={16} />
-              <span>Mode</span>
+              <span>{copy.mode}</span>
             </div>
             <div className="mode-list">
-              {modes.map((item) => (
+              {modes[uiLanguage].map((item) => (
                 <button
                   className={`mode-button ${mode === item.id ? "selected" : ""}`}
                   key={item.id}
@@ -236,10 +246,10 @@ export default function App() {
           <section className="panel-section">
             <div className="section-title">
               <Sparkles size={16} />
-              <span>OCR</span>
+              <span>{copy.ocr}</span>
             </div>
             <label className="field-label" htmlFor="language">
-              Language preset
+              {copy.languagePreset}
             </label>
             <select
               id="language"
@@ -254,7 +264,7 @@ export default function App() {
             </select>
             <button className="primary-button" type="button" onClick={runImageOcr} disabled={isRunningOcr}>
               <ScanLine size={17} />
-              {isRunningOcr ? "Running OCR" : "Extract from image"}
+              {isRunningOcr ? copy.runningOcr : copy.extractFromImage}
             </button>
             <div className="progress-track" aria-label="OCR progress">
               <span style={{ width: `${ocrProgress}%` }} />
@@ -265,34 +275,46 @@ export default function App() {
           <section className="panel-section privacy-box">
             <div className="section-title">
               <Lock size={16} />
-              <span>Privacy</span>
+              <span>{copy.privacy}</span>
             </div>
-            <p>Images stay in this browser session. Export files are generated locally.</p>
+            <p>{copy.privacyText}</p>
             <label className="check-row">
               <input
                 type="checkbox"
                 checked={maskSensitive}
                 onChange={(event) => setMaskSensitive(event.currentTarget.checked)}
               />
-              Mask sensitive-looking numbers
+              {copy.maskSensitive}
             </label>
+          </section>
+
+          <section className="panel-section explanation-box">
+            <div className="section-title">
+              <ShieldCheck size={16} />
+              <span>{copy.explanationTitle}</span>
+            </div>
+            <ul>
+              {copy.explanationItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </section>
         </aside>
 
         <section className="canvas-panel">
           <div className="canvas-toolbar">
             <div>
-              <h2>Source workspace</h2>
-              <p>Paste an image, OCR it locally, or parse sample/plain text.</p>
+              <h2>{copy.sourceWorkspace}</h2>
+              <p>{copy.sourceText}</p>
             </div>
             <div className="toolbar-actions">
               <button type="button" onClick={setSample}>
                 <Clipboard size={16} />
-                Load sample
+                {copy.loadSample}
               </button>
               <button type="button" onClick={reset}>
                 <RotateCcw size={16} />
-                Reset
+                {copy.reset}
               </button>
             </div>
           </div>
@@ -306,19 +328,19 @@ export default function App() {
                 <div className="guide-line horizontal h2" />
                 <div className="guide-line vertical v1" />
                 <div className="guide-line vertical v2" />
-                <span className="overlay-label">local preview</span>
+                <span className="overlay-label">{copy.localPreview}</span>
               </div>
             ) : (
               <div className="empty-stage">
                 <FileImage size={42} />
-                <h3>No image loaded</h3>
-                <p>Use a synthetic sample, paste text, or drop a screenshot here.</p>
+                <h3>{copy.noImage}</h3>
+                <p>{copy.noImageHint}</p>
               </div>
             )}
           </div>
 
           <div className="text-parser">
-            <label htmlFor="raw-text">OCR / pasted text</label>
+            <label htmlFor="raw-text">{copy.rawText}</label>
             <textarea
               id="raw-text"
               value={rawText}
@@ -326,7 +348,7 @@ export default function App() {
               spellCheck={false}
             />
             <button className="secondary-button" type="button" onClick={() => runExtractionFromText()}>
-              Parse text to grid
+              {copy.parseText}
             </button>
           </div>
         </section>
@@ -336,13 +358,13 @@ export default function App() {
             <div>
               <div className="section-title">
                 <Grid3X3 size={16} />
-                <span>Review grid</span>
+                <span>{copy.reviewGrid}</span>
               </div>
-              <p>{grid.length} rows detected</p>
+              <p>{uiLanguage === "ko" ? `${grid.length}${copy.rowsDetected}` : `${grid.length} ${copy.rowsDetected}`}</p>
             </div>
             <div className="metric-stack">
               <strong>{lowConfidenceCount}</strong>
-              <span>low confidence</span>
+              <span>{copy.lowConfidence}</span>
             </div>
           </section>
 
@@ -353,11 +375,11 @@ export default function App() {
           <section className="panel-section validation-panel">
             <div className="section-title">
               <AlertTriangle size={16} />
-              <span>Validation</span>
+              <span>{copy.validation}</span>
             </div>
             <div className="issue-list">
               {issues.length === 0 ? (
-                <p className="ok-text">No review warnings.</p>
+                <p className="ok-text">{copy.noWarnings}</p>
               ) : (
                 issues.slice(0, 5).map((issue) => (
                   <div className={`issue ${issue.severity}`} key={issue.id}>
@@ -371,7 +393,7 @@ export default function App() {
           <section className="panel-section export-panel">
             <button className="primary-button" type="button" onClick={() => exportCsv(grid)}>
               <Download size={17} />
-              Export CSV
+              {copy.exportCsv}
             </button>
             <button
               className="secondary-button"
@@ -379,7 +401,7 @@ export default function App() {
               onClick={() => exportXlsx(grid, makeReviewRows(issues))}
             >
               <Download size={17} />
-              Export XLSX
+              {copy.exportXlsx}
             </button>
           </section>
 
@@ -387,9 +409,13 @@ export default function App() {
             <section className="panel-section token-panel">
               <div className="section-title">
                 <ScanLine size={16} />
-                <span>OCR tokens</span>
+                <span>{copy.ocrTokens}</span>
               </div>
-              <p>{ocrResult.tokens.length} tokens captured from local image.</p>
+              <p>
+                {uiLanguage === "ko"
+                  ? `${ocrResult.tokens.length}${copy.tokensCaptured}`
+                  : `${ocrResult.tokens.length} ${copy.tokensCaptured}`}
+              </p>
             </section>
           ) : null}
         </aside>

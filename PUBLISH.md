@@ -1,35 +1,31 @@
 # Publish Checklist
 
-The local repository is ready to publish, but GitHub upload requires a valid authenticated `gh` session and explicit approval to make the repository public.
+The repository has been published publicly.
+
+- GitHub: https://github.com/cloud7-dev/screenshot-to-spreadsheet
+- Visibility: public
+- Default branch: `main`
+- Initial published commit: `2a3c323 Build local-first screenshot spreadsheet MVP`
 
 ## Verified locally
 
 ```bash
-npm run build
-npm run smoke
-node scripts/qa-browser.mjs
+npm run verify
+npm run qa:browser
 ```
 
 The browser QA writes evidence to `docs/qa-report.json`, `docs/qa-desktop-1440x960.png`, and `docs/qa-mobile-390x840.png`.
 
-## Publish command
+## Publish notes
 
-After `gh auth status` reports a valid account, publish with:
+The first `gh repo create` created the public repository, but the initial push was rejected because the active GitHub CLI token did not have `workflow` scope for `.github/workflows/ci.yml`. After refreshing the token with `workflow` scope, `main` was pushed successfully:
 
 ```bash
-gh repo create screenshot-to-spreadsheet --public --source=. --remote=origin --push
+git push -u origin main
 ```
 
 Recommended GitHub topics:
 
 ```text
 ocr, spreadsheet, csv, xlsx, table-extraction, screenshot, local-first, privacy-first, pwa, image-to-table, korean
-```
-
-## Current blocker
-
-`gh auth status` reported invalid tokens for the configured GitHub accounts. Re-authenticate first:
-
-```bash
-gh auth login -h github.com
 ```
