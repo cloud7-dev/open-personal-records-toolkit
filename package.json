@@ -1,0 +1,26 @@
+{
+  "name": "home-memory-ledger",
+  "version": "0.1.0",
+  "private": false,
+  "description": "A local-first home history ledger for repairs, appliances, warranties, contractor contacts, documents, photos, and PDF-ready reports.",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "start": "python3 -m http.server 4173",
+    "test": "node scripts/validate-app.mjs",
+    "build": "node scripts/validate-app.mjs"
+  },
+  "keywords": [
+    "home-inventory",
+    "home-maintenance",
+    "home-management",
+    "local-first",
+    "privacy-first",
+    "self-hosted",
+    "pwa",
+    "warranty-tracker",
+    "repair-history",
+    "pdf-export"
+  ],
+  "license": "MIT"
+}
