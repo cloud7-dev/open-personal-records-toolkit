@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = resolve(new URL("../", import.meta.url).pathname);
-const buildDir = "/private/tmp/screenshot-to-spreadsheet-fixture-build";
+const buildDir = join(tmpdir(), "screenshot-to-spreadsheet-fixture-build");
 const fixtureDir = join(root, "fixtures/parser");
 
 rmSync(buildDir, { recursive: true, force: true });
