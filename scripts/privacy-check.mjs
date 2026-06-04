@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 const root = new URL("../", import.meta.url).pathname;
 const scannedRoots = ["src", "public", "index.html"];
+const ignoredPrefixes = ["public/tesseract/", "public/tesseract-core/", "public/tessdata/"];
 
 const forbiddenPatterns = [
   { name: "sendBeacon", pattern: /\bnavigator\.sendBeacon\b|\bsendBeacon\s*\(/ },
@@ -31,6 +32,7 @@ const walk = (relativePath) => {
 
 const sourceFiles = scannedRoots
   .flatMap(walk)
+  .filter((file) => !ignoredPrefixes.some((prefix) => file.startsWith(prefix)))
   .filter((file) => /\.(tsx?|jsx?|html|mjs)$/.test(file));
 
 const findings = [];

@@ -15,7 +15,7 @@ Screenshot-to-Spreadsheet focuses on the review workflow, not blind automation: 
 ## Current MVP
 
 - Paste or drag-drop an image into the browser.
-- Run browser OCR with Tesseract.js.
+- Run browser OCR with same-origin Tesseract.js worker/core/language assets.
 - Parse plain/OCR text in three modes: table screenshot, Kakao-style settlement, and transaction list.
 - Review extracted data in a unified review workspace with the grid, warnings, low-confidence navigation, and export actions in one place.
 - Highlight low-confidence and sensitive-looking cells.
@@ -23,6 +23,7 @@ Screenshot-to-Spreadsheet focuses on the review workflow, not blind automation: 
 - Apply browser-local crop/rotate/grayscale/contrast preprocessing before OCR.
 - Export CSV and XLSX, including a `review_log` sheet for XLSX.
 - Register a production service worker and web app manifest for an offline/PWA app shell.
+- Ship English/Korean OCR assets from the app origin instead of loading OCR code/data from a CDN at runtime.
 - Run 6 synthetic parser regression fixtures in CI.
 - Run a privacy check in CI to block upload/telemetry-style browser APIs from app code.
 - Capture runtime network proof during browser QA.
@@ -33,7 +34,7 @@ Screenshot-to-Spreadsheet focuses on the review workflow, not blind automation: 
 
 The app is designed around local-first processing. Images are kept in the current browser session and export files are generated locally. The MVP does not send image data to an application server.
 
-Note: Tesseract.js may fetch OCR engine/language assets depending on browser cache and deployment configuration. The image itself is not uploaded by this app. A future release should bundle/cache language assets for stricter offline PWA use.
+The app serves Tesseract worker/core files and English/Korean language data from the same app origin. The image itself is not uploaded by this app.
 
 ## Design notes
 
@@ -51,6 +52,7 @@ npm run dev
 Build and smoke test:
 
 ```bash
+npm run ocr:assets
 npm run verify
 ```
 

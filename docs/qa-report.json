@@ -72,6 +72,99 @@
       "http://127.0.0.1:5181"
     ]
   },
+  "ocrAssetProof": {
+    "allSameOrigin": true,
+    "assets": [
+      {
+        "path": "/tesseract/worker.min.js",
+        "url": "http://127.0.0.1:5181/tesseract/worker.min.js",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 111162
+      },
+      {
+        "path": "/tesseract-core/tesseract-core.wasm.js",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core.wasm.js",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 4750805
+      },
+      {
+        "path": "/tesseract-core/tesseract-core.wasm",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core.wasm",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 3468788
+      },
+      {
+        "path": "/tesseract-core/tesseract-core-simd.wasm.js",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core-simd.wasm.js",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 4751193
+      },
+      {
+        "path": "/tesseract-core/tesseract-core-simd.wasm",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core-simd.wasm",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 3469078
+      },
+      {
+        "path": "/tesseract-core/tesseract-core-lstm.wasm.js",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core-lstm.wasm.js",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 3954181
+      },
+      {
+        "path": "/tesseract-core/tesseract-core-lstm.wasm",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core-lstm.wasm",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 2871085
+      },
+      {
+        "path": "/tesseract-core/tesseract-core-simd-lstm.wasm.js",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core-simd-lstm.wasm.js",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 3954569
+      },
+      {
+        "path": "/tesseract-core/tesseract-core-simd-lstm.wasm",
+        "url": "http://127.0.0.1:5181/tesseract-core/tesseract-core-simd-lstm.wasm",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 2871377
+      },
+      {
+        "path": "/tessdata/eng.traineddata.gz",
+        "url": "http://127.0.0.1:5181/tessdata/eng.traineddata.gz",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 2952873
+      },
+      {
+        "path": "/tessdata/kor.traineddata.gz",
+        "url": "http://127.0.0.1:5181/tessdata/kor.traineddata.gz",
+        "origin": "http://127.0.0.1:5181",
+        "ok": true,
+        "status": 200,
+        "bytes": 1572336
+      }
+    ]
+  },
   "screenshots": [
     "qa-desktop-1440x960.png",
     "qa-mobile-390x840.png"

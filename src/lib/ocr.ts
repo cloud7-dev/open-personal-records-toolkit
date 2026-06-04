@@ -1,6 +1,14 @@
 import { createWorker } from "tesseract.js";
 import type { OcrResult, OcrToken } from "../types";
 
+const localOcrOptions = {
+  workerPath: "/tesseract/worker.min.js",
+  corePath: "/tesseract-core",
+  langPath: "/tessdata",
+  gzip: true,
+  workerBlobURL: false
+};
+
 type TesseractWord = {
   text: string;
   confidence: number;
@@ -29,11 +37,21 @@ export const runOcr = async (
   language: "eng" | "kor" | "eng+kor",
   onProgress: (message: string, progress: number) => void
 ): Promise<OcrResult> => {
-  const worker = await createWorker(language, 1, {
-    logger: (event) => {
-      onProgress(event.status, Math.round((event.progress ?? 0) * 100));
-    }
-  });
+  let worker: Awaited<ReturnType<typeof createWorker>>;
+  try {
+    worker = await createWorker(language, 1, {
+      ...localOcrOptions,
+      logger: (event) => {
+        onProgress(event.status, Math.round((event.progress ?? 0) * 100));
+      }
+    });
+  } catch (error) {
+    throw new Error(
+      `Local OCR assets could not be loaded. Run npm run ocr:assets and rebuild. ${
+        error instanceof Error ? error.message : ""
+      }`.trim()
+    );
+  }
 
   try {
     const result = await worker.recognize(image);

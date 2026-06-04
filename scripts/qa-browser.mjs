@@ -130,12 +130,45 @@ const isAllowedNetworkRequest = (request) => {
   const sameHostAndPort = url.hostname === "127.0.0.1" && url.port === appPort;
   if (url.origin === appOrigin || sameHostAndPort) return true;
 
-  return [
-    "https://cdn.jsdelivr.net/npm/tesseract.js",
-    "https://unpkg.com/tesseract.js",
-    "https://tessdata.projectnaptha.com/",
-    "https://raw.githubusercontent.com/naptha/tessdata/"
-  ].some((prefix) => request.url.startsWith(prefix));
+  return false;
+};
+
+const ocrAssetPaths = [
+  "/tesseract/worker.min.js",
+  "/tesseract-core/tesseract-core.wasm.js",
+  "/tesseract-core/tesseract-core.wasm",
+  "/tesseract-core/tesseract-core-simd.wasm.js",
+  "/tesseract-core/tesseract-core-simd.wasm",
+  "/tesseract-core/tesseract-core-lstm.wasm.js",
+  "/tesseract-core/tesseract-core-lstm.wasm",
+  "/tesseract-core/tesseract-core-simd-lstm.wasm.js",
+  "/tesseract-core/tesseract-core-simd-lstm.wasm",
+  "/tessdata/eng.traineddata.gz",
+  "/tessdata/kor.traineddata.gz"
+];
+
+const collectOcrAssetProof = async () => {
+  const assets = [];
+  for (const path of ocrAssetPaths) {
+    const url = new URL(path, appUrl).href;
+    const response = await fetch(url, { method: "HEAD" });
+    assets.push({
+      path,
+      url,
+      origin: new URL(url).origin,
+      ok: response.ok,
+      status: response.status,
+      bytes: Number(response.headers.get("content-length") ?? 0)
+    });
+  }
+  const missingAssets = assets.filter((asset) => !asset.ok || asset.origin !== appOrigin);
+  if (missingAssets.length > 0) {
+    throw new Error(`OCR asset proof failed: ${JSON.stringify(missingAssets, null, 2)}`);
+  }
+  return {
+    allSameOrigin: assets.every((asset) => asset.origin === appOrigin),
+    assets
+  };
 };
 
 const waitForFile = async (extension) => {
@@ -149,6 +182,7 @@ const waitForFile = async (extension) => {
 
 try {
   const { ws, send, networkRequests } = await connect();
+  const ocrAssetProof = await collectOcrAssetProof();
   await send("Page.enable");
   await send("Runtime.enable");
   await send("Network.enable");
@@ -326,6 +360,7 @@ try {
             )
           ].sort()
         },
+        ocrAssetProof,
         screenshots: ["qa-desktop-1440x960.png", "qa-mobile-390x840.png"]
       },
       null,

@@ -15,7 +15,7 @@
 
 ## Good additions for the next milestone
 
-- Offline OCR asset pack: bundle Korean and English assets so the privacy promise is stronger and demos work without network.
+- Offline OCR asset pack is implemented for English/Korean. The next improvement is measuring first-run OCR startup time with local assets.
 - Table line editor: draggable row/column guides so users can fix broken structure before parsing.
 - Redaction presets are implemented for display masking. The next improvement is a dedicated "copy redacted sample" command for issue reports.
 - Optional local worker: connect img2table/PaddleOCR/Surya for users who need stronger extraction and accept local setup.
@@ -37,6 +37,13 @@
 - Redaction presets for Basic, Finance, and Share sample display modes.
 - Component split for capture setup, source workspace, and review/export workspace.
 - PWA app shell and static privacy checks carried forward as public release evidence.
+
+## Implemented in v0.2.2
+
+- Same-origin OCR worker/core/language asset pack.
+- OCR runtime configured with local `workerPath`, `corePath`, and `langPath`.
+- Asset existence check added to `npm run verify`.
+- Browser QA same-origin network proof and OCR asset proof.
 
 ## Not recommended for the first release
 

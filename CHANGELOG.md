@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.2.2
+
+### Offline OCR and privacy proof
+
+- Added a local OCR asset pack for Tesseract worker, core WASM files, and English/Korean traineddata.
+- Configured OCR runtime to load worker, core, and language data from same-origin paths.
+- Added `npm run ocr:assets` and `npm run ocr:assets:check`.
+- Strengthened `npm run verify` so OCR asset existence is checked before build, fixture, and privacy checks.
+- Tightened browser QA network proof so CDN requests fail and OCR asset proof records same-origin asset URLs.
+
+### Roadmap hygiene
+
+- Updated release evidence for `v0.2.2` and aligned the public privacy proof with the offline OCR asset path.
+
 ## v0.2.1
 
 ### Trust and demo hardening

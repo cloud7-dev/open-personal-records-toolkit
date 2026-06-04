@@ -6,7 +6,7 @@ The repository has been published publicly.
 - Visibility: public
 - Default branch: `main`
 - Initial published commit: `2a3c323 Build local-first screenshot spreadsheet MVP`
-- Current release target: `v0.2.1`
+- Current release target: `v0.2.2`
 
 ## Verified locally
 
@@ -38,6 +38,15 @@ Before or during release:
 - Redaction presets support Basic, Finance, and Share sample display modes without changing CSV/XLSX export data.
 - PWA shell files are included in production builds: `manifest.webmanifest`, `pwa-icon.svg`, and `sw.js`.
 - CI uses `actions/checkout@v6` and `actions/setup-node@v6`.
+
+## v0.2.2 release evidence draft
+
+- OCR runtime uses same-origin asset paths for `worker.min.js`, Tesseract core WASM files, and English/Korean traineddata.
+- `npm run ocr:assets` syncs the public OCR asset pack from installed packages and language data sources.
+- `npm run verify` starts with `npm run ocr:assets:check`.
+- Browser QA records `ocrAssetProof` in `docs/qa-report.json`.
+- Runtime network proof rejects CDN, blob, and data requests during the demo flow.
+- Roadmap issues for preprocessing and redaction presets are closed as implemented.
 
 ## Publish notes
 
