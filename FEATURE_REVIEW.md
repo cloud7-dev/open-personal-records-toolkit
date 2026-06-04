@@ -2,7 +2,7 @@
 
 ## Code complexity audit
 
-- `src/App.tsx` is doing a lot because the MVP is still a single-screen app. UI copy and mode labels now live in `src/data/uiCopy.ts`; the next cleanup should split the upload/OCR panel, the source workspace, and the review/export panel into separate components.
+- `src/App.tsx` now owns state and workflow orchestration while capture setup, source workspace, and review/export workspace live in focused components.
 - `src/lib/parser.ts` is intentionally simple. It uses regex and line heuristics for screenshot tables, Kakao settlement text, and transaction lists. This is not over-engineered, but it needs fixture tests before adding more parsing modes.
 - `src/lib/exporters.ts` is the most complex file. The complexity is deliberate: it creates a minimal XLSX file without the vulnerable `xlsx` package. Keep it isolated and tested rather than spreading XLSX logic through the app.
 - The docs are now meant to serve different audiences: `README.md` for users, `docs/oss-research*.md` for positioning research, this file for feature/code review, and `PUBLISH.md` for release evidence. Avoid adding more top-level docs unless a new audience truly needs one.
@@ -17,9 +17,9 @@
 
 - Offline OCR asset pack: bundle Korean and English assets so the privacy promise is stronger and demos work without network.
 - Table line editor: draggable row/column guides so users can fix broken structure before parsing.
-- Redaction presets: mask phone/account/order/customer identifiers before screenshots are shared in issues.
+- Redaction presets are implemented for display masking. The next improvement is a dedicated "copy redacted sample" command for issue reports.
 - Optional local worker: connect img2table/PaddleOCR/Surya for users who need stronger extraction and accept local setup.
-- PWA install: offline app shell, local cache, and file-handling shortcuts.
+- PWA install: file-handling shortcuts and stricter OCR asset caching.
 - Export templates: CSV/XLSX profiles for Excel, Google Sheets, Numbers, and accounting import formats.
 
 ## Implemented in v0.2.0
@@ -29,6 +29,14 @@
 - Validation presets for amount totals, missing dates, duplicate rows, duplicate amounts, and sensitive-looking values.
 - Parser fixture suite for table screenshots, Kakao-style settlement, and transaction lists.
 - Public docs for demo script, privacy proof, and optional local worker backend planning.
+
+## Implemented in v0.2.1
+
+- Runtime browser QA network proof with disallowed-request failure.
+- Six synthetic parser fixtures with expected rows, row counts, CSV headers, and validation issue codes.
+- Redaction presets for Basic, Finance, and Share sample display modes.
+- Component split for capture setup, source workspace, and review/export workspace.
+- PWA app shell and static privacy checks carried forward as public release evidence.
 
 ## Not recommended for the first release
 

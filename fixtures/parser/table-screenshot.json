@@ -1,6 +1,8 @@
 {
   "mode": "table",
   "description": "Synthetic tab-separated table screenshot text",
+  "expectedRowCount": 3,
+  "expectedCsvHeader": "item,quantity,amount",
   "input": "item\tquantity\tamount\nmonitor\t2\t340000\ncable\t5\t55000",
   "expectedRows": [
     ["item", "quantity", "amount"],

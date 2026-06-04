@@ -6,7 +6,7 @@ The repository has been published publicly.
 - Visibility: public
 - Default branch: `main`
 - Initial published commit: `2a3c323 Build local-first screenshot spreadsheet MVP`
-- Current release target: `v0.2.0`
+- Current release target: `v0.2.1`
 
 ## Verified locally
 
@@ -28,6 +28,16 @@ Before or during release:
 - `CHANGELOG.md` contains v0.2.0 notes.
 - README links demo script, privacy proof, and local worker backend plan.
 - CI runs `npm run verify`.
+
+## v0.2.1 release evidence draft
+
+- Unified review workspace evidence is captured in `docs/qa-desktop-1440x960.png` and `docs/qa-mobile-390x840.png`.
+- Browser QA records runtime network proof in `docs/qa-report.json`.
+- `npm run verify` includes build, parser fixture smoke tests, and static privacy checks.
+- Parser fixtures cover 6 synthetic scenarios, including partial settlement, fee memo, refund, missing-year date, and merged-header table cases.
+- Redaction presets support Basic, Finance, and Share sample display modes without changing CSV/XLSX export data.
+- PWA shell files are included in production builds: `manifest.webmanifest`, `pwa-icon.svg`, and `sw.js`.
+- CI uses `actions/checkout@v6` and `actions/setup-node@v6`.
 
 ## Publish notes
 

@@ -4,6 +4,15 @@ export type UiLanguage = "ko" | "en";
 
 export type CellConfidence = "high" | "medium" | "low";
 
+export type RedactionPreset = "basic" | "finance" | "share";
+
+export interface PreprocessSettings {
+  crop: boolean;
+  grayscale: boolean;
+  rotation: 0 | 90 | 180 | 270;
+  contrast: 100 | 130 | 160;
+}
+
 export interface GridCell {
   id: string;
   value: string;

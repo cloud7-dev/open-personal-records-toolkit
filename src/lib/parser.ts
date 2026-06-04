@@ -53,7 +53,9 @@ const parseSettlement = (lines: string[]): DataGrid => {
 
   lines.forEach((line, index) => {
     const amount = line.match(amountPattern)?.[0] ?? "";
-    const status = /(완료|입금|보냄|paid)/i.test(line)
+    const status = /(부분\s*입금|partial)/i.test(line)
+      ? "부분입금"
+      : /(완료|입금|보냄|paid)/i.test(line)
       ? "완료"
       : /(미납|대기|요청|unpaid|pending)/i.test(line)
         ? "미납"
@@ -61,7 +63,7 @@ const parseSettlement = (lines: string[]): DataGrid => {
     const withoutAmount = line
       .replace(amountPattern, "")
       .replace(/카톡\s*정산/g, "")
-      .replace(/완료|입금|보냄|paid|미납|대기|요청|unpaid|pending/gi, "")
+      .replace(/부분\s*입금|완료|입금|보냄|paid|partial|미납|대기|요청|unpaid|pending/gi, "")
       .trim();
     const pieces = withoutAmount.split(/\s+/).filter(Boolean);
     const name = pieces[0] ?? "";
@@ -94,7 +96,9 @@ const parseTransactions = (lines: string[]): DataGrid => {
     const amounts = [...amountSource.matchAll(new RegExp(amountPattern, "gi"))].map((match) =>
       normalizeAmount(match[0])
     );
-    const direction = /(입금|credit|deposit)/i.test(line)
+    const direction = /(환불|refund)/i.test(line)
+      ? "환불"
+      : /(입금|credit|deposit)/i.test(line)
       ? "입금"
       : /(출금|debit|withdrawal|결제)/i.test(line)
         ? "출금"
@@ -103,7 +107,7 @@ const parseTransactions = (lines: string[]): DataGrid => {
       .replace(datePattern, "")
       .replace(phoneLikePattern, "")
       .replace(new RegExp(amountPattern, "gi"), "")
-      .replace(/입금|출금|잔액|credit|debit|deposit|withdrawal/gi, "")
+      .replace(/입금|출금|결제|환불|잔액|credit|debit|deposit|withdrawal|refund/gi, "")
       .trim();
 
     rows.push([

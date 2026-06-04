@@ -19,11 +19,13 @@ Screenshot-to-Spreadsheet focuses on the review workflow, not blind automation: 
 - Parse plain/OCR text in three modes: table screenshot, Kakao-style settlement, and transaction list.
 - Review extracted data in a unified review workspace with the grid, warnings, low-confidence navigation, and export actions in one place.
 - Highlight low-confidence and sensitive-looking cells.
+- Switch redaction presets between Basic, Finance, and Share sample display modes.
 - Apply browser-local crop/rotate/grayscale/contrast preprocessing before OCR.
 - Export CSV and XLSX, including a `review_log` sheet for XLSX.
 - Register a production service worker and web app manifest for an offline/PWA app shell.
-- Run synthetic parser regression fixtures in CI.
+- Run 6 synthetic parser regression fixtures in CI.
 - Run a privacy check in CI to block upload/telemetry-style browser APIs from app code.
+- Capture runtime network proof during browser QA.
 - Use synthetic sample data only; no real chat, bank, or account screenshots are included.
 - Switch the app UI between Korean and English.
 
@@ -79,13 +81,14 @@ npm run qa:browser
 - Crop preview, rotate, grayscale, and contrast controls.
 - Unified review workspace for low-confidence navigation, validation warnings, grid editing, and export.
 - Validation presets for amount totals, missing dates, duplicate rows/amounts, and sensitive-looking numbers.
+- Redaction presets for safer sample sharing and issue reporting.
 - Clearer XLSX `review_log` output for correction and warning review.
 
 ### Week 5-6: Offline/PWA and privacy proof
 
 - PWA install path and offline app shell.
 - OCR asset caching strategy for Korean/English language data.
-- Network/privacy proof documentation and CI checks for no image upload and no telemetry.
+- Network/privacy proof documentation, static CI checks, and browser QA runtime network evidence.
 - Clear limits for browser-local OCR accuracy and speed.
 
 ### Week 7-8: Extensibility and community contribution

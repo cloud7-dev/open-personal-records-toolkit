@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 const appPort = process.env.APP_PORT ?? "5179";
 const appUrl = process.env.APP_URL ?? `http://127.0.0.1:${appPort}/`;
+const appOrigin = new URL(appUrl).origin;
 const chromePath =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const outputDir = new URL("../outputs/", import.meta.url).pathname;
@@ -91,9 +92,17 @@ const connect = async () => {
   });
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   const pending = new Map();
+  const networkRequests = [];
   let id = 0;
   ws.onmessage = (event) => {
     const message = JSON.parse(event.data);
+    if (message.method === "Network.requestWillBeSent") {
+      networkRequests.push({
+        url: message.params.request.url,
+        method: message.params.request.method,
+        type: message.params.type
+      });
+    }
     if (message.id && pending.has(message.id)) {
       const { resolve, reject } = pending.get(message.id);
       pending.delete(message.id);
@@ -111,7 +120,22 @@ const connect = async () => {
       pending.set(requestId, { resolve, reject });
       ws.send(JSON.stringify({ id: requestId, method, params }));
     });
-  return { ws, send };
+  return { ws, send, networkRequests };
+};
+
+const isAllowedNetworkRequest = (request) => {
+  if (request.url.startsWith("data:") || request.url.startsWith("blob:")) return false;
+
+  const url = new URL(request.url);
+  const sameHostAndPort = url.hostname === "127.0.0.1" && url.port === appPort;
+  if (url.origin === appOrigin || sameHostAndPort) return true;
+
+  return [
+    "https://cdn.jsdelivr.net/npm/tesseract.js",
+    "https://unpkg.com/tesseract.js",
+    "https://tessdata.projectnaptha.com/",
+    "https://raw.githubusercontent.com/naptha/tessdata/"
+  ].some((prefix) => request.url.startsWith(prefix));
 };
 
 const waitForFile = async (extension) => {
@@ -124,9 +148,10 @@ const waitForFile = async (extension) => {
 };
 
 try {
-  const { ws, send } = await connect();
+  const { ws, send, networkRequests } = await connect();
   await send("Page.enable");
   await send("Runtime.enable");
+  await send("Network.enable");
   await send("Browser.setDownloadBehavior", {
     behavior: "allow",
     downloadPath: downloadDir
@@ -158,6 +183,41 @@ try {
     join(outputDir, "qa-desktop-1440x960.png"),
     Buffer.from(desktopShot.data, "base64")
   );
+
+  const redactionBefore = await send("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `(() => {
+      const select = document.querySelector('#redaction-preset');
+      return {
+        exists: !!select,
+        disabled: select?.disabled ?? true,
+        options: select ? [...select.options].map((option) => option.value) : []
+      };
+    })()`
+  });
+  await send("Runtime.evaluate", {
+    expression: `(() => {
+      const select = document.querySelector('#redaction-preset');
+      if (!select) return;
+      select.value = 'share';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`
+  });
+  await sleep(150);
+  const redactionAfter = await send("Runtime.evaluate", {
+    returnByValue: true,
+    expression: `(() => ({
+      preset: document.querySelector('#redaction-preset')?.value,
+      firstNameCell: document.querySelectorAll('.grid-cell')[4]?.value
+    }))()`
+  });
+  if (!redactionBefore.result.value.exists) throw new Error("Redaction preset control is missing");
+  if (!redactionBefore.result.value.options.includes("share")) {
+    throw new Error("Redaction preset control is missing share option");
+  }
+  if (redactionAfter.result.value.firstNameCell === "민수") {
+    throw new Error("Share sample redaction did not mask the first name cell");
+  }
 
   await send("Runtime.evaluate", {
     expression: `document.querySelectorAll('.mode-button')[2].click()`
@@ -229,6 +289,14 @@ try {
   if (desktopState.result.value.pageOverflowX) throw new Error("Desktop page has horizontal overflow");
   if (mobileState.result.value.pageOverflowX) throw new Error("Mobile page has horizontal overflow");
 
+  const uniqueNetworkRequests = [
+    ...new Map(networkRequests.map((request) => [`${request.method} ${request.url}`, request])).values()
+  ];
+  const disallowedNetworkRequests = uniqueNetworkRequests.filter((request) => !isAllowedNetworkRequest(request));
+  if (disallowedNetworkRequests.length > 0) {
+    throw new Error(`Disallowed network requests: ${JSON.stringify(disallowedNetworkRequests, null, 2)}`);
+  }
+
   writeFileSync(
     join(outputDir, "qa-report.json"),
     JSON.stringify(
@@ -237,8 +305,27 @@ try {
         desktopState: desktopState.result.value,
         transactionState: transactionState.result.value,
         mobileState: mobileState.result.value,
+        redactionState: {
+          before: redactionBefore.result.value,
+          after: redactionAfter.result.value
+        },
         csvPath,
         xlsxPath,
+        networkProof: {
+          totalRequests: uniqueNetworkRequests.length,
+          disallowedRequests: disallowedNetworkRequests,
+          blobOrDataRequests: uniqueNetworkRequests.filter(
+            (request) => request.url.startsWith("blob:") || request.url.startsWith("data:")
+          ),
+          allowedRequestOrigins: [
+            ...new Set(
+              uniqueNetworkRequests.map((request) => {
+                const url = new URL(request.url);
+                return url.origin;
+              })
+            )
+          ].sort()
+        },
         screenshots: ["qa-desktop-1440x960.png", "qa-mobile-390x840.png"]
       },
       null,

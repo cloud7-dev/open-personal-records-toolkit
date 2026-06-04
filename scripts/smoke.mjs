@@ -57,6 +57,17 @@ for (const fixtureFile of fixtureFiles) {
   const rows = gridToRows(grid);
   assertDeepEqual(rows, fixture.expectedRows, `${basename(fixtureFile)} rows`);
 
+  if (fixture.expectedRowCount !== undefined && rows.length !== fixture.expectedRowCount) {
+    throw new Error(
+      `${basename(fixtureFile)} row count\nexpected: ${fixture.expectedRowCount}\nactual:   ${rows.length}`
+    );
+  }
+
+  if (fixture.expectedCsvHeader !== undefined) {
+    const header = rows[0]?.join(",") ?? "";
+    assertDeepEqual(header, fixture.expectedCsvHeader, `${basename(fixtureFile)} CSV header`);
+  }
+
   const issueCodes = [...new Set(validateGrid(grid).map((issue) => issue.code))].sort();
   const expectedIssueCodes = [...fixture.expectedIssueCodes].sort();
   assertDeepEqual(issueCodes, expectedIssueCodes, `${basename(fixtureFile)} validation issue codes`);

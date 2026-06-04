@@ -1,8 +1,9 @@
-import type { DataGrid, ValidationIssue } from "../types";
+import type { DataGrid, RedactionPreset, ValidationIssue } from "../types";
 
 const longDigitPattern = /\d{4,}[-\s]?\d{4,}/;
 const phoneLikePattern = /01\d[-\s]?\d{3,4}[-\s]?\d{4}/;
 const dateLikePattern = /\d{4}[.-]\d{1,2}[.-]\d{1,2}|\d{1,2}[/-]\d{1,2}/;
+const financeDigitPattern = /\d{2,6}[-\s]\d{2,6}[-\s]\d{2,8}|\d{12,19}/;
 
 const normalizeRow = (row: DataGrid[number]) =>
   row.map((cell) => cell.value.trim().toLowerCase()).join("|");
@@ -107,8 +108,25 @@ export const validateGrid = (grid: DataGrid): ValidationIssue[] => {
   return issues;
 };
 
-export const maskSensitiveValue = (value: string): string => {
+const maskDigitsExceptLast4 = (value: string) => value.replace(/\d(?=\D*\d{4})/g, "*");
+
+const maskNameLikeValue = (value: string) => {
+  const trimmed = value.trim();
+  if (/^[가-힣]{2,4}$/.test(trimmed)) return `${trimmed[0]}${"*".repeat(trimmed.length - 1)}`;
+  if (/^[A-Za-z]{2,24}$/.test(trimmed)) return `${trimmed[0]}${"*".repeat(Math.max(trimmed.length - 1, 1))}`;
+  return value;
+};
+
+export const maskSensitiveValue = (
+  value: string,
+  preset: RedactionPreset = "basic",
+  columnName = ""
+): string => {
   if (phoneLikePattern.test(value)) return value.replace(/\d(?=\d{4})/g, "*");
-  if (longDigitPattern.test(value)) return value.replace(/\d(?=\d{4})/g, "*");
+  if (longDigitPattern.test(value)) return maskDigitsExceptLast4(value);
+  if (preset === "finance" || preset === "share") {
+    if (financeDigitPattern.test(value)) return maskDigitsExceptLast4(value);
+  }
+  if (preset === "share" && /name|이름/i.test(columnName)) return maskNameLikeValue(value);
   return value;
 };

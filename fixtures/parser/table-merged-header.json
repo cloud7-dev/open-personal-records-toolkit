@@ -1,0 +1,14 @@
+{
+  "mode": "table",
+  "description": "Synthetic table text with merged-header style title row",
+  "expectedRowCount": 4,
+  "expectedCsvHeader": "월간,정산표",
+  "input": "월간 정산표\n품목 | 수량 | 금액\n부품A | 3 | 120000\n부품B | 1 | 45000",
+  "expectedRows": [
+    ["월간", "정산표"],
+    ["품목", "수량", "금액"],
+    ["부품A", "3", "120000"],
+    ["부품B", "1", "45000"]
+  ],
+  "expectedIssueCodes": []
+}

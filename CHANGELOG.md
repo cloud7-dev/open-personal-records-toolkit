@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.2.1
+
+### Trust and demo hardening
+
+- Added runtime network proof to browser QA so disallowed external/blob/data requests fail the demo check.
+- Expanded parser benchmark coverage from 3 to 6 synthetic fixtures, including partial Kakao payments, fee memo rows, refunds, missing-year dates, and merged-header table text.
+- Added fixture metadata checks for expected row count and CSV header.
+- Added redaction presets for Basic, Finance, and Share sample display modes while keeping CSV/XLSX exports based on the original reviewed grid.
+- Split the main React screen into capture setup, source workspace, and review/export workspace components.
+
+### Release evidence
+
+- Updated v0.2.1 release evidence around unified review workspace, PWA app shell, privacy checks, CI action updates, browser QA screenshots, and benchmark fixtures.
+
 ## v0.2.0
 
 ### Product

@@ -47,8 +47,31 @@
     "activeMobileTab": "검수",
     "exportVisible": true
   },
+  "redactionState": {
+    "before": {
+      "exists": true,
+      "disabled": false,
+      "options": [
+        "basic",
+        "finance",
+        "share"
+      ]
+    },
+    "after": {
+      "preset": "share",
+      "firstNameCell": "민*"
+    }
+  },
   "csvPath": "/private/tmp/screenshot-to-spreadsheet-downloads/screenshot-to-spreadsheet.csv",
   "xlsxPath": "/private/tmp/screenshot-to-spreadsheet-downloads/screenshot-to-spreadsheet.xlsx",
+  "networkProof": {
+    "totalRequests": 27,
+    "disallowedRequests": [],
+    "blobOrDataRequests": [],
+    "allowedRequestOrigins": [
+      "http://127.0.0.1:5181"
+    ]
+  },
   "screenshots": [
     "qa-desktop-1440x960.png",
     "qa-mobile-390x840.png"
