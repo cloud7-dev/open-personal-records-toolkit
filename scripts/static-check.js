@@ -69,6 +69,16 @@ const requiredStrings = [
   "reviewReminderDays = 30",
   "lastReviewReminderAt",
   "Duplicate attachment groups",
+  "renderGuidedSetup",
+  "renderReadinessActions",
+  "getReadinessActions",
+  "getNextBackupAction",
+  "startCategoryRecord",
+  "resetRecordFilters",
+  "focusedReadinessAction",
+  "recordFormTargetCategory",
+  "readinessActions",
+  "nextBackupAction",
 ];
 const requiredFiles = ["index.html", "styles.css", "app.js", "sw.js", "manifest.webmanifest", "README.md", "SECURITY.md", "CONTRIBUTING.md", "RELEASE_NOTES.md", "LICENSE"];
 
@@ -105,6 +115,9 @@ for (const id of [
   "recordSearch",
   "recordCategoryFilter",
   "recordSensitivityFilter",
+  "resetRecordFiltersButton",
+  "guidedSetupActions",
+  "readinessActions",
   "importStatus",
   "delete-record-button",
 ]) {
@@ -122,9 +135,9 @@ if (!manifest.name || manifest.display !== "standalone") {
 }
 
 if (manifest.name !== "ReadyBinder") failures.push("Manifest name must be ReadyBinder");
-if (pkg.version !== "1.1.0") failures.push("Package version must be 1.1.0");
+if (pkg.version !== "1.2.0") failures.push("Package version must be 1.2.0");
 if (!pkg.scripts["security:test"]) failures.push("Missing security:test script");
-if (!sw.includes("family-emergency-binder-v11")) failures.push("Service worker cache must be v11");
+if (!sw.includes("family-emergency-binder-v12")) failures.push("Service worker cache must be v12");
 
 const unsafeInnerHtmlWrites = [...app.matchAll(/innerHTML\s*=\s*([^;\n]+)/g)]
   .map((match) => match[0])

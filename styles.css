@@ -248,6 +248,47 @@ p {
   font-size: 13px;
 }
 
+.guided-setup {
+  background: var(--surface);
+}
+
+.setup-action-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.setup-action {
+  min-height: 86px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-action:hover {
+  border-color: var(--accent);
+}
+
+.setup-action strong,
+.setup-action span {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.setup-action span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+}
+
 .recent-records {
   display: grid;
   gap: 6px;
@@ -461,6 +502,54 @@ button:focus-visible {
   margin-top: auto;
 }
 
+.readiness-action-list {
+  display: grid;
+  gap: 10px;
+}
+
+.readiness-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 74px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.readiness-action.review {
+  border-left-color: var(--warning);
+}
+
+.readiness-action.stale {
+  border-left-color: var(--danger);
+}
+
+.readiness-action.duplicate {
+  border-left-color: #5f5a9f;
+}
+
+.readiness-action div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.readiness-action-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.readiness-action strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
 .record-form {
   display: grid;
   grid-template-columns: minmax(150px, 0.7fr) minmax(180px, 0.9fr) minmax(220px, 1.2fr) minmax(150px, 0.7fr) minmax(190px, 0.9fr) auto;
@@ -486,8 +575,9 @@ button:focus-visible {
 
 .record-tools {
   display: grid;
-  grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.8fr) minmax(150px, 0.8fr);
+  grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.8fr) minmax(150px, 0.8fr) auto;
   gap: 10px;
+  align-items: end;
   margin-bottom: 14px;
 }
 
@@ -511,6 +601,11 @@ button:focus-visible {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
+}
+
+.record-card:focus {
+  outline: 3px solid rgba(15, 118, 110, 0.18);
+  outline-offset: 2px;
 }
 
 .record-card > div:first-child {
@@ -642,6 +737,12 @@ button:focus-visible {
   padding: 0 9px;
   font-size: 12px;
   font-weight: 700;
+}
+
+.attachment-chip.duplicate {
+  border-color: #c8c3ff;
+  background: #f4f2ff;
+  color: #403b7a;
 }
 
 .attachment-label {
@@ -880,6 +981,7 @@ button:focus-visible {
   .content-grid,
   .form-grid,
   .dashboard-grid,
+  .setup-action-grid,
   .record-tools,
   .record-form,
   .record-details,
@@ -925,8 +1027,13 @@ button:focus-visible {
   .topbar,
   .panel-header,
   .record-card,
+  .readiness-action,
   .backup-panel {
     flex-direction: column;
+  }
+
+  .readiness-action {
+    align-items: stretch;
   }
 
   .record-actions {

@@ -10,7 +10,7 @@
     />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=15" />
+    <link rel="stylesheet" href="./styles.css?v=16" />
   </head>
   <body>
     <div class="app-shell">
@@ -91,6 +91,16 @@
           </article>
         </section>
 
+        <section id="guidedSetupSection" class="panel guided-setup hidden" aria-live="polite">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="startBinder">Start binder</h2>
+              <p data-i18n="startBinderCopy">Add one first record in each core emergency category.</p>
+            </div>
+          </div>
+          <div id="guidedSetupActions" class="setup-action-grid"></div>
+        </section>
+
         <div class="content-grid">
           <section id="vaultSection" class="panel vault-panel">
             <div class="panel-header">
@@ -168,6 +178,16 @@
           <div id="checklist" class="checklist-grid"></div>
         </section>
 
+        <section id="readinessActionsSection" class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 data-i18n="readinessActions">Readiness actions</h2>
+              <p data-i18n="readinessActionsCopy">Use these local checks to fill missing, stale, or backup-related gaps.</p>
+            </div>
+          </div>
+          <div id="readinessActions" class="readiness-action-list" aria-live="polite"></div>
+        </section>
+
         <section id="recordsSection" class="panel">
           <div class="panel-header">
             <div>
@@ -189,6 +209,9 @@
               <span data-i18n="sensitivityFilter">Sensitivity filter</span>
               <select id="recordSensitivityFilter"></select>
             </label>
+            <button id="resetRecordFiltersButton" class="button secondary" type="button" data-i18n="resetFilters">
+              Reset filters
+            </button>
           </div>
 
           <form id="recordForm" class="record-form">
@@ -299,6 +322,6 @@
       </article>
     </template>
 
-    <script src="./app.js?v=15"></script>
+    <script src="./app.js?v=16"></script>
   </body>
 </html>

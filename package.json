@@ -1,6 +1,6 @@
 {
   "name": "family-emergency-binder",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": false,
   "description": "ReadyBinder is a local-first encrypted emergency vault for families.",
   "type": "commonjs",

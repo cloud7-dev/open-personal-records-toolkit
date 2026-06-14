@@ -9,6 +9,7 @@ ReadyBinder는 비상 문서, 의료 메모, 보험 참고 정보, 연락처, �
 - Create or unlock a local encrypted vault / 로컬 암호화 vault 생성 또는 열기
 - Import and download encrypted `.emergencyvault.json` files / 암호화된 `.emergencyvault.json` 파일 가져오기 및 다운로드
 - Track readiness across documents, medical info, insurance, contacts, and recovery hints / 중요 문서, 의료, 보험, 비상 연락처, 복구 힌트 준비 상태 추적
+- Use guided setup and readiness actions to fill missing, stale, duplicate, and backup gaps / guided setup과 readiness action으로 누락, 오래됨, 중복, 백업 빈틈 처리
 - Add records with sensitivity levels: safe to print, trusted family, full vault only / 출력 가능, 신뢰 가족, 전체 vault 전용 민감도 지정
 - Add structured category fields for documents, medical, insurance, contacts, and recovery records / 문서, 의료, 보험, 연락처, 복구 기록에 구조화 필드 입력
 - Edit existing records and their structured fields inline / 기존 기록과 구조화 필드를 카드 안에서 수정
@@ -94,8 +95,9 @@ node scripts/qa-headless.js --mobile
 npm run security:test
 ```
 
-## v1.1 supported flows / v1.1 지원 흐름
+## v1.2 supported flows / v1.2 지원 흐름
 
+- Start an empty vault with category quick actions for documents, medical, insurance, contacts, and recovery records.
 - Create or unlock a local vault, seed demo data, add TXT attachment, save encrypted locally, lock, and import again.
 - Add structured category fields, search by those fields, and mark a record reviewed.
 - Edit a structured record, cancel without saving, and change category-specific fields safely.
@@ -106,16 +108,19 @@ npm run security:test
 - Verify a downloaded encrypted backup without replacing the current vault.
 - Reject wrong-passphrase import without replacing the current vault.
 - Search records, filter by category, filter by sensitivity, and use sidebar category navigation.
+- Reset filters when a search/filter combination has no matching records.
 - Mark review reminder dates and show stale reminder alerts.
 - Detect duplicate attachment groups by checksum and show warnings in dashboard/recovery views.
-- Render offline app shell from service worker cache `family-emergency-binder-v11`.
+- Show readiness actions for missing categories, stale or expired records, duplicate attachments, and backup follow-up.
+- Show the next backup action in the backup check panel.
+- Render offline app shell from service worker cache `family-emergency-binder-v12`.
 - Keep redacted packet output free of attachment raw data and `dataBase64`.
 
-## v1.1 limitations / v1.1 제한
+## v1.2 limitations / v1.2 제한
 
-- This v1.1 release has not had an external security audit.
+- This v1.2 release has not had an external security audit.
 - Attachments are stored as base64 inside one encrypted vault JSON, so this is not designed for large files.
-- Cloud sync, OCR, ZIP export, Argon2id, external audit, large-file vaults, drag-and-drop, and repo rename are unsupported in v1.1.
+- Cloud sync, OCR, ZIP export, Argon2id, external audit, large-file vaults, drag-and-drop, and repo rename are unsupported in v1.2.
 - PDF preview depends on browser support and can fall back to download/open behavior.
 - Browser local storage and downloads are still the user's backup responsibility.
 
@@ -131,7 +136,7 @@ The app keeps UI strings in `app.js` and currently supports `ko`, `en`, `ja`, `z
 
 ## Security Model / 보안 모델
 
-This is a stable local-first v1.1 release, but not a security-audited vault. Avoid catastrophic secrets. / 이 버전은 local-first v1.1 안정 릴리즈이지만 보안 감사를 마친 vault는 아닙니다. 치명적인 원문 secret 저장은 피하세요.
+This is a stable local-first v1.2 release, but not a security-audited vault. Avoid catastrophic secrets. / 이 버전은 local-first v1.2 안정 릴리즈이지만 보안 감사를 마친 vault는 아닙니다. 치명적인 원문 secret 저장은 피하세요.
 
 Current defaults:
 

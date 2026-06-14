@@ -1,11 +1,11 @@
-const CACHE_NAME = "family-emergency-binder-v11";
+const CACHE_NAME = "family-emergency-binder-v12";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
-  "./styles.css?v=15",
+  "./styles.css?v=16",
   "./app.js",
-  "./app.js?v=15",
+  "./app.js?v=16",
   "./manifest.webmanifest",
   "./favicon.svg",
 ];

@@ -56,6 +56,25 @@ const translations = {
     lastReviewReminder: "Last review reminder",
     nextActions: "Next actions",
     recentRecords: "Recent records",
+    startBinder: "Start binder",
+    startBinderCopy: "Add one first record in each core emergency category.",
+    addFirstRecord: "Add first record",
+    readinessActions: "Readiness actions",
+    readinessActionsCopy: "Use these local checks to fill missing, stale, or backup-related gaps.",
+    noReadinessActions: "No readiness actions right now.",
+    actionMissingCategory: "Missing category",
+    actionNeedsReview: "Needs review",
+    actionExpired: "Expired",
+    actionReviewReminderDue: "Review reminder overdue",
+    actionDuplicateAttachment: "Duplicate attachment group",
+    actionBackupDownload: "Download a vault backup.",
+    actionBackupVerify: "Verify a downloaded backup.",
+    actionRecoveryTest: "Mark a recovery test.",
+    actionReviewReminder: "Mark a review reminder.",
+    nextBackupAction: "Next backup action",
+    goToAction: "Go",
+    resetFilters: "Reset filters",
+    filtersReset: "Record filters reset.",
     nextActionLocked: "Open a local vault before adding records.",
     nextActionAddRecords: "Add the first document, medical, insurance, contact, or recovery record.",
     nextActionChecklist: "Finish the missing preparedness checklist categories.",
@@ -239,6 +258,25 @@ const translations = {
     lastReviewReminder: "마지막 검토 리마인더",
     nextActions: "다음 작업",
     recentRecords: "최근 기록",
+    startBinder: "바인더 시작",
+    startBinderCopy: "핵심 비상 카테고리마다 첫 기록을 하나씩 추가하세요.",
+    addFirstRecord: "첫 기록 추가",
+    readinessActions: "준비 작업",
+    readinessActionsCopy: "누락, 오래됨, 백업 관련 빈틈을 이 로컬 점검 목록으로 처리하세요.",
+    noReadinessActions: "현재 필요한 준비 작업이 없습니다.",
+    actionMissingCategory: "누락 카테고리",
+    actionNeedsReview: "검토 필요",
+    actionExpired: "만료됨",
+    actionReviewReminderDue: "검토 리마인더 지남",
+    actionDuplicateAttachment: "중복 첨부 그룹",
+    actionBackupDownload: "vault 백업을 다운로드하세요.",
+    actionBackupVerify: "다운로드한 백업을 검증하세요.",
+    actionRecoveryTest: "복구 테스트를 표시하세요.",
+    actionReviewReminder: "검토 리마인더를 표시하세요.",
+    nextBackupAction: "다음 백업 작업",
+    goToAction: "이동",
+    resetFilters: "필터 초기화",
+    filtersReset: "기록 필터를 초기화했습니다.",
     nextActionLocked: "기록을 추가하기 전에 로컬 vault를 여세요.",
     nextActionAddRecords: "문서, 의료, 보험, 연락처, 복구 기록 중 첫 항목을 추가하세요.",
     nextActionChecklist: "누락된 준비 체크리스트 카테고리를 완료하세요.",
@@ -856,6 +894,8 @@ let activePreviewAttachmentId = "";
 let revealedPreviewIds = new Set();
 let previewObjectUrls = new Map();
 let editingRecordId = "";
+let focusedReadinessAction = "";
+let recordFormTargetCategory = "";
 
 const els = {
   languageSelect: document.querySelector("#languageSelect"),
@@ -898,9 +938,13 @@ const els = {
   dashboardNextAction: document.querySelector("#dashboardNextAction"),
   dashboardNextActionCopy: document.querySelector("#dashboardNextActionCopy"),
   dashboardRecentRecords: document.querySelector("#dashboardRecentRecords"),
+  guidedSetupSection: document.querySelector("#guidedSetupSection"),
+  guidedSetupActions: document.querySelector("#guidedSetupActions"),
+  readinessActions: document.querySelector("#readinessActions"),
   recordSearch: document.querySelector("#recordSearch"),
   recordCategoryFilter: document.querySelector("#recordCategoryFilter"),
   recordSensitivityFilter: document.querySelector("#recordSensitivityFilter"),
+  resetRecordFiltersButton: document.querySelector("#resetRecordFiltersButton"),
   importStatus: document.querySelector("#importStatus"),
 };
 
@@ -918,6 +962,8 @@ function applyTranslations() {
   renderRecordDetailsForm();
   renderRecordFilterOptions();
   renderChecklist();
+  renderGuidedSetup();
+  renderReadinessActions();
   renderRecords();
   renderExportPreview();
   renderDashboard();
@@ -1022,6 +1068,7 @@ function defaultVault(familyName = "") {
 
 function demoVault() {
   const demoAttachmentId = crypto.randomUUID();
+  const demoDuplicateAttachmentId = crypto.randomUUID();
   return {
     version: vaultSchemaVersion,
     familyName: els.familyName.value || "Kim family",
@@ -1039,6 +1086,7 @@ function demoVault() {
         title: "Passport and birth certificate originals",
         detail: "Fireproof box, shelf 2, blue folder",
         sensitivity: "trusted",
+        attachmentIds: [demoDuplicateAttachmentId],
         fields: {
           documentType: "Identity documents",
           location: "Fireproof box, shelf 2",
@@ -1092,6 +1140,15 @@ function demoVault() {
       },
     ],
     attachments: [
+      {
+        id: demoDuplicateAttachmentId,
+        name: "demo-medical-note-copy.txt",
+        type: "text/plain",
+        size: 55,
+        createdAt: new Date().toISOString(),
+        redaction: "trusted",
+        dataBase64: textToBase64("Demo allergy note. Replace this with a real scan later."),
+      },
       {
         id: demoAttachmentId,
         name: "demo-medical-note.txt",
@@ -1267,6 +1324,8 @@ function updateReadiness() {
   els.readinessScore.textContent = `${score}%`;
   els.progressFill.style.width = `${score}%`;
   renderDashboard();
+  renderGuidedSetup();
+  renderReadinessActions();
 }
 
 function calculateReadinessScore() {
@@ -1324,6 +1383,183 @@ function renderDashboard() {
     item.textContent = `${t(record.category)}: ${record.title}`;
     els.dashboardRecentRecords.append(item);
   });
+}
+
+function renderGuidedSetup() {
+  if (!els.guidedSetupSection || !els.guidedSetupActions) return;
+  const shouldShow = Boolean(isUnlocked && vault && !vault.records.length);
+  els.guidedSetupSection.classList.toggle("hidden", !shouldShow);
+  els.guidedSetupActions.textContent = "";
+  if (!shouldShow) return;
+  categoryKeys.forEach((category) => {
+    const button = document.createElement("button");
+    button.className = "setup-action";
+    button.type = "button";
+    button.dataset.category = category;
+    const title = document.createElement("strong");
+    title.textContent = t(category);
+    const copy = document.createElement("span");
+    copy.textContent = t("addFirstRecord");
+    button.append(title, copy);
+    button.addEventListener("click", () => startCategoryRecord(category));
+    els.guidedSetupActions.append(button);
+  });
+}
+
+function getReadinessActions() {
+  if (!vault) return [];
+  const actions = [];
+  const categoryStatuses = getReadinessSummary().categoryStatuses;
+  categoryKeys.forEach((category) => {
+    if (categoryStatuses[category] === "missing") {
+      actions.push({
+        id: `missing-${category}`,
+        type: "missing",
+        label: t("actionMissingCategory"),
+        copy: t(category),
+        category,
+      });
+    }
+  });
+  (vault.records || []).forEach((record) => {
+    if (isRecordExpired(record)) {
+      actions.push({
+        id: `expired-${record.id}`,
+        type: "stale",
+        label: t("actionExpired"),
+        copy: `${t(record.category)}: ${record.title}`,
+        category: record.category,
+        recordId: record.id,
+      });
+    } else if (getRecordReviewStatus(record) !== "complete") {
+      actions.push({
+        id: `review-${record.id}`,
+        type: "review",
+        label: t("actionNeedsReview"),
+        copy: `${t(record.category)}: ${record.title}`,
+        category: record.category,
+        recordId: record.id,
+      });
+    }
+  });
+  if (isReviewReminderDue(vault)) {
+    actions.push({
+      id: "review-reminder",
+      type: "review",
+      label: t("actionReviewReminderDue"),
+      copy: t("actionReviewReminder"),
+      target: "exports",
+    });
+  }
+  const duplicateSummary = getDuplicateAttachmentSummary(vault.attachments || []);
+  if (duplicateSummary.groups > 0) {
+    actions.push({
+      id: "duplicate-attachments",
+      type: "duplicate",
+      label: t("actionDuplicateAttachment"),
+      copy: `${duplicateSummary.groups} ${t("duplicateAttachmentSummary")}`,
+      target: "records",
+    });
+  }
+  return actions;
+}
+
+function renderReadinessActions() {
+  if (!els.readinessActions) return;
+  els.readinessActions.textContent = "";
+  if (!vault) {
+    const empty = document.createElement("p");
+    empty.textContent = t("nextActionLocked");
+    els.readinessActions.append(empty);
+    return;
+  }
+  const actions = getReadinessActions();
+  if (!actions.length) {
+    const empty = document.createElement("p");
+    empty.textContent = t("noReadinessActions");
+    els.readinessActions.append(empty);
+    return;
+  }
+  actions.forEach((action) => {
+    const item = document.createElement("article");
+    item.className = `readiness-action ${action.type}`;
+    item.dataset.actionId = action.id;
+    item.tabIndex = -1;
+    const body = document.createElement("div");
+    const label = document.createElement("span");
+    label.className = "readiness-action-label";
+    label.textContent = action.label;
+    const copy = document.createElement("strong");
+    copy.textContent = action.copy;
+    body.append(label, copy);
+    const button = document.createElement("button");
+    button.className = "button secondary small";
+    button.type = "button";
+    button.textContent = t("goToAction");
+    button.addEventListener("click", () => handleReadinessAction(action));
+    item.append(body, button);
+    els.readinessActions.append(item);
+  });
+  if (focusedReadinessAction) {
+    const focused = els.readinessActions.querySelector(`[data-action-id="${focusedReadinessAction}"]`);
+    focused?.focus();
+  }
+}
+
+function startCategoryRecord(category) {
+  if (!categoryKeys.includes(category)) return;
+  recordFormTargetCategory = category;
+  els.recordCategory.value = category;
+  renderRecordDetailsForm();
+  scrollToSection("#recordForm");
+  setActiveSection(category);
+  els.recordTitle?.focus();
+}
+
+function resetRecordFilters() {
+  recordSearch = "";
+  recordCategoryFilter = "all";
+  recordSensitivityFilter = "all";
+  renderRecordFilterOptions();
+  renderRecords();
+  toast(t("filtersReset"));
+}
+
+function focusRecord(recordId) {
+  const record = vault?.records?.find((item) => item.id === recordId);
+  if (!record) return;
+  recordSearch = "";
+  recordCategoryFilter = record.category;
+  recordSensitivityFilter = "all";
+  renderRecordFilterOptions();
+  renderRecords();
+  const card = document.querySelector(`[data-record-id="${recordId}"]`);
+  card?.scrollIntoView({ behavior: "smooth", block: "center" });
+  card?.focus();
+  setActiveSection(record.category);
+}
+
+function handleReadinessAction(action) {
+  focusedReadinessAction = action.id;
+  if (action.recordId) {
+    focusRecord(action.recordId);
+    return;
+  }
+  if (action.category) {
+    recordCategoryFilter = action.category;
+    renderRecordFilterOptions();
+    renderRecords();
+    startCategoryRecord(action.category);
+    return;
+  }
+  if (action.target === "exports") {
+    scrollToSection("#exportSection");
+    els.markReviewReminderButton?.focus();
+    setActiveSection("exports");
+    return;
+  }
+  scrollToSection("#recordsSection");
+  setActiveSection("vault");
 }
 
 function getReadinessSummary() {
@@ -1387,12 +1623,14 @@ function isRecordExpired(record) {
 function renderRecords() {
   revokePreviewObjectUrls();
   els.recordList.innerHTML = "";
-  const duplicateAttachmentIds = new Set(getDuplicateAttachmentGroups(vault?.attachments || []).flat());
+  const duplicateAttachmentIds = new Set(getDuplicateAttachmentGroups(vault?.attachments || []).flat().map((attachment) => attachment.id));
   if (!vault?.records?.length) {
     const empty = document.createElement("p");
     empty.textContent = t("emptyRecords");
     els.recordList.append(empty);
     renderDashboard();
+    renderGuidedSetup();
+    renderReadinessActions();
     return;
   }
   const template = document.querySelector("#recordTemplate");
@@ -1412,12 +1650,21 @@ function renderRecords() {
   if (!filteredRecords.length) {
     const empty = document.createElement("p");
     empty.textContent = t("noMatchingRecords");
+    const reset = document.createElement("button");
+    reset.className = "button secondary small";
+    reset.type = "button";
+    reset.textContent = t("resetFilters");
+    reset.addEventListener("click", resetRecordFilters);
     els.recordList.append(empty);
+    els.recordList.append(reset);
     renderDashboard();
+    renderReadinessActions();
     return;
   }
   filteredRecords.forEach((record) => {
     const card = template.content.firstElementChild.cloneNode(true);
+    card.dataset.recordId = record.id;
+    card.tabIndex = -1;
     card.querySelector(".record-category").textContent = t(record.category);
     card.querySelector("h3").textContent = record.title;
     card.querySelector("p").textContent = record.detail;
@@ -1456,6 +1703,7 @@ function renderRecords() {
         label.className = "attachment-label";
         const duplicateTag = duplicateAttachmentIds.has(attachment.id) ? ` (${t("duplicateAttachment")})` : "";
         label.textContent = `${attachment.name} (${formatBytes(attachment.size)})${duplicateTag}`;
+        chip.classList.toggle("duplicate", duplicateAttachmentIds.has(attachment.id));
         const actions = document.createElement("span");
         actions.className = "attachment-actions";
         const previewButton = document.createElement("button");
@@ -1494,6 +1742,8 @@ function renderRecords() {
     els.recordList.append(card);
   });
   renderDashboard();
+  renderGuidedSetup();
+  renderReadinessActions();
 }
 
 function renderRecordEditPanel(card, record) {
@@ -2089,6 +2339,7 @@ function renderImportAssistant() {
 function renderBackupCheck() {
   if (!els.backupStatus) return;
   const lines = [
+    `${t("nextBackupAction")}: ${getNextBackupAction()}`,
     `${t("lastReviewReminder")}: ${formatDate(vault?.backup?.lastReviewReminderAt)}`,
     `${t("lastVerified")}: ${formatDate(vault?.backup?.lastVerifiedAt)}`,
     `${t("saveLocal")}: ${formatDate(vault?.backup?.lastSavedAt)}`,
@@ -2101,6 +2352,15 @@ function renderBackupCheck() {
   ];
   if (backupVerifySummary) lines.unshift(backupVerifySummary, "");
   els.backupStatus.textContent = lines.join("\n");
+}
+
+function getNextBackupAction(vaultSnapshot = vault) {
+  if (!vaultSnapshot) return t("nextActionLocked");
+  if (!vaultSnapshot.backup?.lastDownloadedAt) return t("actionBackupDownload");
+  if (!vaultSnapshot.backup?.lastVerifiedAt) return t("actionBackupVerify");
+  if (!vaultSnapshot.backup?.lastRecoveryTestAt) return t("actionRecoveryTest");
+  if (isReviewReminderDue(vaultSnapshot)) return t("actionReviewReminder");
+  return t("nextActionBackup");
 }
 
 function buildBackupVerifySummary(importedVault, envelope) {
@@ -2238,6 +2498,7 @@ function buildRecoveryWorksheet() {
   const summary = getReadinessSummary();
   const duplicateSummary = getDuplicateAttachmentSummary(vault?.attachments || []);
   const categorySummary = categoryKeys.map((category) => `${t(category)}: ${t(summary.categoryStatuses[category])}`);
+  const readinessActionSummary = getReadinessActions().map((action) => `- ${action.label}: ${action.copy}`);
   const reviewSummary = (vault?.records || [])
     .filter((record) => getRecordReviewStatus(record) !== "complete")
     .map((record) => `- ${t(record.category)}: ${record.title} (${getRecordReviewLabel(record)})`);
@@ -2256,6 +2517,7 @@ function buildRecoveryWorksheet() {
     "Last backup/test dates:",
     "",
     `Last vault update: ${formatDate(vault?.updatedAt)}`,
+    `Next backup action: ${getNextBackupAction()}`,
     `Last review reminder: ${formatDate(vault?.backup?.lastReviewReminderAt)}`,
     `Last local save: ${formatDate(vault?.backup?.lastSavedAt)}`,
     `Last vault download: ${formatDate(vault?.backup?.lastDownloadedAt)}`,
@@ -2266,6 +2528,10 @@ function buildRecoveryWorksheet() {
     "Readiness summary:",
     "",
     ...categorySummary,
+    "",
+    "Readiness actions:",
+    "",
+    ...(readinessActionSummary.length ? readinessActionSummary : ["none"]),
     "",
     "Records needing attention:",
     "",
@@ -2398,6 +2664,7 @@ function setupRecordFilters() {
     recordSensitivityFilter = els.recordSensitivityFilter.value;
     renderRecords();
   });
+  els.resetRecordFiltersButton?.addEventListener("click", resetRecordFilters);
 }
 
 els.vaultForm.addEventListener("submit", async (event) => {

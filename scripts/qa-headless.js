@@ -147,7 +147,28 @@ async function main() {
           };
           setValue('#familyName', 'Kim family');
           setValue('#passphrase', 'correct horse battery staple');
+          document.querySelector('#vaultForm').requestSubmit();
+          await new Promise((resolve) => setTimeout(resolve, 160));
+          const guidedSetupVisible = !document.querySelector('#guidedSetupSection').classList.contains('hidden');
+          document.querySelector('.setup-action[data-category="contacts"]').click();
+          await new Promise((resolve) => setTimeout(resolve, 120));
+          const guidedSetupTargetsCategory =
+            document.querySelector('#recordCategory').value === 'contacts';
           document.querySelector('#seedDemoButton').click();
+          await new Promise((resolve) => setTimeout(resolve, 80));
+          const readinessActionClasses = [...document.querySelectorAll('#readinessActions .readiness-action')].map((node) => node.className);
+          const readinessActionsVisible =
+            readinessActionClasses.length >= 4 &&
+            readinessActionClasses.some((className) => className.includes('missing')) &&
+            readinessActionClasses.some((className) => className.includes('stale')) &&
+            readinessActionClasses.some((className) => className.includes('duplicate')) &&
+            readinessActionClasses.filter((className) => className.includes('review')).length >= 2;
+          document.querySelector('#readinessActions .readiness-action button').click();
+          await new Promise((resolve) => setTimeout(resolve, 120));
+          const readinessActionNavigated =
+            document.querySelector('#recordCategory').value === 'contacts' &&
+            document.querySelector('#recordCategoryFilter').value === 'contacts';
+          document.querySelector('#resetRecordFiltersButton').click();
           await new Promise((resolve) => setTimeout(resolve, 80));
           setValue('#recordCategory', 'documents');
           setValue('#recordTitle', 'Emergency card scan');
@@ -282,6 +303,17 @@ async function main() {
           await new Promise((resolve) => setTimeout(resolve, 80));
           const searchFilteredCount = document.querySelectorAll('.record-card').length;
           const searchFilteredTitle = document.querySelector('.record-card h3')?.textContent || '';
+          setValue('#recordSearch', 'no matching record');
+          await new Promise((resolve) => setTimeout(resolve, 80));
+          const resetFiltersVisible = [...document.querySelectorAll('button')].some((button) =>
+            button.textContent.includes('Reset filters') || button.textContent.includes('필터 초기화')
+          );
+          document.querySelector('#resetRecordFiltersButton').click();
+          await new Promise((resolve) => setTimeout(resolve, 80));
+          const filtersReset =
+            document.querySelector('#recordSearch').value === '' &&
+            document.querySelector('#recordCategoryFilter').value === 'all' &&
+            document.querySelector('#recordSensitivityFilter').value === 'all';
           setValue('#recordSearch', '');
           await new Promise((resolve) => setTimeout(resolve, 80));
           document.querySelector('.remove-attachment-button').click();
@@ -311,6 +343,11 @@ async function main() {
           await new Promise((resolve) => setTimeout(resolve, 80));
           const envelope = encrypted ? JSON.parse(encrypted) : null;
           const packet = document.querySelector('#exportPreview').textContent;
+          const recoveryWorksheet = buildRecoveryWorksheet();
+          const nextBackupActionVisible = document.querySelector('#backupStatus').textContent.includes('Next backup action');
+          const duplicateBadgeVisible = [...document.querySelectorAll('.attachment-chip')].some((chip) =>
+            chip.textContent.includes('duplicate') || chip.textContent.includes('중복')
+          );
           const unnamedControls = [...document.querySelectorAll('button, input, select')]
             .filter((control) => {
             if (control.type === 'hidden') return false;
@@ -324,6 +361,10 @@ async function main() {
           return {
             title: document.title,
             h1: document.querySelector('h1').textContent,
+            guidedSetupVisible,
+            guidedSetupTargetsCategory,
+            readinessActionsVisible,
+            readinessActionNavigated,
             unlocked: document.querySelector('#vaultStateBadge').textContent,
             score: document.querySelector('#readinessScore').textContent,
             records: document.querySelectorAll('.record-card').length,
@@ -352,6 +393,8 @@ async function main() {
             safeFilteredCount,
             searchFilteredCount,
             searchFilteredTitle,
+            resetFiltersVisible,
+            filtersReset,
             attachmentChipsAfterRemove,
             recordsAfterDelete,
             recoveryMarked,
@@ -359,6 +402,9 @@ async function main() {
             packetIncludesSafeFields: packet.includes('Provider: Seoul Central Hospital') || packet.includes('기관/제공자: Seoul Central Hospital'),
             packetLeaksTrustedFields: packet.includes('Shelter folder') || packet.includes('Edited insurer') || packet.includes('Do not print this policy hint') || packet.includes('Password manager'),
             packetLeaksAttachmentData: packet.includes('tiny attachment contents') || packet.includes('dataBase64'),
+            recoveryHasReadinessActions: recoveryWorksheet.includes('Readiness actions:'),
+            nextBackupActionVisible,
+            duplicateBadgeVisible,
             controlsNamed,
             unnamedControls,
             exportPreviewLive: document.querySelector('#exportPreview')?.getAttribute('aria-live') === 'polite',
@@ -437,6 +483,10 @@ async function main() {
       !qa.encryptedEnvelope?.hasCiphertext ||
       qa.encryptedEnvelope.schemaVersion !== 3 ||
       qa.currentVaultShape?.version !== 3 ||
+      !qa.guidedSetupVisible ||
+      !qa.guidedSetupTargetsCategory ||
+      !qa.readinessActionsVisible ||
+      !qa.readinessActionNavigated ||
       !qa.currentVaultShape?.recordsHaveFields ||
       !qa.currentVaultShape?.recordsHaveStructuredValues ||
       !qa.currentVaultShape?.attachmentsHaveChecksums ||
@@ -456,13 +506,18 @@ async function main() {
       qa.recordsBeforeBackup !== 5 ||
       qa.recordsAfterBackupImport !== 5 ||
       qa.recordsAfterWrongImport !== 5 ||
-      qa.attachmentChipsAfterRemove !== 1 ||
+      !qa.resetFiltersVisible ||
+      !qa.filtersReset ||
+      qa.attachmentChipsAfterRemove !== 2 ||
       qa.recordsAfterDelete !== 4 ||
       !qa.recoveryMarked ||
       !qa.packetMentionsAttachment ||
       !qa.packetIncludesSafeFields ||
       qa.packetLeaksTrustedFields ||
       qa.packetLeaksAttachmentData ||
+      !qa.recoveryHasReadinessActions ||
+      !qa.nextBackupActionVisible ||
+      !qa.duplicateBadgeVisible ||
       !qa.controlsNamed ||
       !qa.exportPreviewLive ||
       !qa.backupStatusFocusable ||
@@ -470,7 +525,7 @@ async function main() {
       !qa.verifySuccess ||
       !qa.verifyWrongPreservedVault ||
       !qa.reviewReminderSet ||
-      !qa.offline.cacheNames?.includes("family-emergency-binder-v11") ||
+      !qa.offline.cacheNames?.includes("family-emergency-binder-v12") ||
       !qa.offlineShell?.hasShell ||
       Number.parseInt(qa.score, 10) < 20 ||
       qa.title !== "ReadyBinder" ||
