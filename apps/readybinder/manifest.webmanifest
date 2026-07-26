@@ -1,0 +1,9 @@
+{
+  "name": "ReadyBinder",
+  "short_name": "ReadyBinder",
+  "description": "A local-first encrypted emergency vault for family documents, medical notes, insurance, contacts, recovery hints, and small attachments.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e"
+}
