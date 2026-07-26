@@ -1,0 +1,14 @@
+{
+  "mode": "transactions",
+  "description": "Synthetic transaction refund and missing-year dates",
+  "expectedRowCount": 4,
+  "expectedCsvHeader": "date,description,direction,amount,balance,source_line",
+  "input": "06/04 환불 온라인몰 12,000원 잔액 88,000원\n06/05 결제 구독서비스 9,900원 잔액 78,100원\n결제 교통 1,450원 잔액 76,650원",
+  "expectedRows": [
+    ["date", "description", "direction", "amount", "balance", "source_line"],
+    ["06/04", "온라인몰", "환불", "12000", "88000", "06/04 환불 온라인몰 12,000원 잔액 88,000원"],
+    ["06/05", "구독서비스", "출금", "9900", "78100", "06/05 결제 구독서비스 9,900원 잔액 78,100원"],
+    ["", "교통", "출금", "1450", "76650", "결제 교통 1,450원 잔액 76,650원"]
+  ],
+  "expectedIssueCodes": ["amount_sum", "low_confidence", "missing_date"]
+}

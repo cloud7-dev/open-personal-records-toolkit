@@ -1,0 +1,14 @@
+{
+  "mode": "settlement",
+  "description": "Synthetic Kakao-style partial payment and fee memo",
+  "expectedRowCount": 4,
+  "expectedCsvHeader": "name,amount,memo,status,source_line",
+  "input": "카톡 정산\n민수 회비 30,000원 부분입금\n지연 송금수수료 500원 완료\n현우 잔액 15,000원 요청",
+  "expectedRows": [
+    ["name", "amount", "memo", "status", "source_line"],
+    ["민수", "30000", "회비", "부분입금", "민수 회비 30,000원 부분입금"],
+    ["지연", "500", "송금수수료", "완료", "지연 송금수수료 500원 완료"],
+    ["현우", "15000", "잔액", "미납", "현우 잔액 15,000원 요청"]
+  ],
+  "expectedIssueCodes": ["amount_sum"]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "screenshot-to-spreadsheet",
+  "version": "0.2.2",
+  "private": false,
+  "type": "module",
+  "description": "Local-first screenshot, settlement message, and transaction image to reviewed CSV/XLSX.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "smoke": "node scripts/smoke.mjs",
+    "fixtures": "node scripts/smoke.mjs",
+    "ocr:assets": "node scripts/sync-ocr-assets.mjs",
+    "ocr:assets:check": "node scripts/sync-ocr-assets.mjs --check",
+    "privacy:check": "node scripts/privacy-check.mjs",
+    "qa:browser": "node scripts/qa-browser.mjs",
+    "verify": "npm run ocr:assets:check && npm run build && npm run smoke && npm run privacy:check"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.1.1",
+    "lucide-react": "^0.555.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tesseract.js": "^6.0.1",
+    "vite": "^7.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "ocr",
+    "spreadsheet",
+    "csv",
+    "xlsx",
+    "table-extraction",
+    "screenshot",
+    "local-first",
+    "privacy-first",
+    "pwa",
+    "image-to-table",
+    "korean"
+  ]
+}

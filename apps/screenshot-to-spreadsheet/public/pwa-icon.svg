@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Screenshot-to-Spreadsheet icon">
+  <rect width="128" height="128" rx="24" fill="#00897b"/>
+  <rect x="30" y="30" width="68" height="68" rx="8" fill="none" stroke="#ffffff" stroke-width="8"/>
+  <path d="M30 52h68M30 75h68M52 30v68M75 30v68" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+</svg>
