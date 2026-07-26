@@ -1,0 +1,42 @@
+{
+  "schema": "return-warranty-guardian.ocr-result-fixtures.v1",
+  "privacyNote": "OCR result fixtures must be synthetic or anonymized local OCR text. Do not include images, addresses, phone numbers, emails, card numbers, or real order IDs.",
+  "fixtures": [
+    {
+      "path": "ocr/scanned-receipt.local-ocr.txt",
+      "sourceType": "local-ocr-text",
+      "expectedMerchant": "Fixture OCR Market",
+      "expectedPurchaseDate": "2026-06-02",
+      "expectedItem": "Countertop Filter",
+      "expectedMinItems": 2,
+      "expectedTotal": 75.87
+    },
+    {
+      "path": "ocr/scanned-receipt.local-ocr.svg",
+      "sourceType": "bundled-fixture-worker",
+      "expectedMerchant": "Fixture SVG OCR Market",
+      "expectedPurchaseDate": "2026-06-03",
+      "expectedItem": "Travel Mug",
+      "expectedMinItems": 2,
+      "expectedTotal": 42.6
+    },
+    {
+      "path": "ocr/wikimedia-cc0-example-receipt.local-ocr.txt",
+      "sourceType": "public-open-license-local-ocr-text",
+      "expectedMerchant": "Jackson-Washington",
+      "expectedPurchaseDate": "2025-02-16",
+      "expectedItem": "Strategy Accessory",
+      "expectedMinItems": 6,
+      "expectedTotal": 587.04
+    },
+    {
+      "path": "ocr/template-receipt.local-ocr.pbm",
+      "sourceType": "bundled-template-pbm-worker",
+      "expectedMerchant": "OCR",
+      "expectedPurchaseDate": "2026-06-03",
+      "expectedItem": "ITEM",
+      "expectedMinItems": 1,
+      "expectedTotal": 1
+    }
+  ]
+}

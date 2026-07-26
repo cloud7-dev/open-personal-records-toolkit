@@ -1,0 +1,43 @@
+{
+  "name": "return-warranty-guardian",
+  "version": "0.1.0",
+  "description": "Local-first purchase memory for receipts, return windows, refund deadlines, and warranties.",
+  "type": "module",
+  "private": false,
+  "scripts": {
+    "dev": "python3 -m http.server 4180 --bind 127.0.0.1",
+    "test": "node tests/run-tests.mjs",
+    "build": "node scripts/check-static.mjs",
+    "pwa:readiness": "node scripts/check-static.mjs",
+    "qa:browser": "/Users/jstudio/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/qa-browser.mjs",
+    "fixture:anonymize": "node scripts/anonymize-fixture.mjs",
+    "fixture:review": "node scripts/review-sample-intake.mjs",
+    "fixture:review-batch": "node scripts/review-sample-batch.mjs",
+    "fixture:coverage": "node scripts/sample-intake-coverage-report.mjs",
+    "fixture:request-pack": "node scripts/sample-request-pack.mjs",
+    "fixture:validate": "node scripts/validate-fixtures.mjs",
+    "release:readiness": "node scripts/release-readiness-report.mjs",
+    "notify:dry-run": "node scripts/self-hosted-notification-runner.mjs",
+    "notify:readiness": "node scripts/notification-smoke-readiness.mjs",
+    "notify:audit-records": "node scripts/audit-notification-smoke-records.mjs",
+    "notify:smoke": "node scripts/smoke-notifications.mjs",
+    "notify:record": "node scripts/record-notification-smoke-result.mjs",
+    "notify:validate-record": "node scripts/validate-notification-smoke-record.mjs",
+    "notify:ops-report": "node scripts/notification-smoke-ops-report.mjs"
+  },
+  "keywords": [
+    "local-first",
+    "privacy",
+    "receipt-tracker",
+    "warranty-tracker",
+    "return-tracker",
+    "home-inventory",
+    "home-maintenance",
+    "csv-export",
+    "i18n",
+    "multilingual",
+    "pwa",
+    "offline-first"
+  ],
+  "license": "Apache-2.0"
+}

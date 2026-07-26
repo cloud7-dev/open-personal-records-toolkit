@@ -1,0 +1,195 @@
+{
+  "schema": "return-warranty-guardian.sample-intake.v1",
+  "privacyNote": "Use this manifest for synthetic, anonymized-community, or public-open-license sample intake. Do not include raw private receipts, images, card statements, names, addresses, phone numbers, emails, or real order IDs.",
+  "coverageTargets": {
+    "minByType": {
+      "csv": 5,
+      "ocr-text": 1,
+      "ocr-image": 1
+    },
+    "requiredSourceKinds": [
+      "card-statement-shape",
+      "marketplace-order-shape",
+      "merchant-order-shape",
+      "payment-receipt-shape",
+      "local-ocr-text",
+      "bundled-fixture-ocr-image"
+    ],
+    "requiredFixturePaths": [
+      "csv/korean-card-statement.csv",
+      "csv/korean-shopping-order.csv",
+      "csv/amazon-style-order.csv",
+      "csv/shopify-order-export.csv",
+      "csv/stripe-receipt-export.csv",
+      "ocr/scanned-receipt.local-ocr.txt",
+      "ocr/wikimedia-cc0-example-receipt.local-ocr.txt",
+      "ocr/scanned-receipt.local-ocr.svg"
+    ]
+  },
+  "entries": [
+    {
+      "id": "fixture-korean-card-statement-2026-06",
+      "type": "csv",
+      "fixturePath": "csv/korean-card-statement.csv",
+      "sourceKind": "card-statement-shape",
+      "provenance": {
+        "origin": "synthetic-fixture",
+        "license": "Apache-2.0",
+        "permission": "repo-owned-synthetic-fixture",
+        "rawSampleRetained": false,
+        "contributorHandle": "fixture-reviewer"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-02",
+        "reviewer": "fixture-reviewer"
+      }
+    },
+    {
+      "id": "fixture-korean-shopping-order-2026-06",
+      "type": "csv",
+      "fixturePath": "csv/korean-shopping-order.csv",
+      "sourceKind": "marketplace-order-shape",
+      "provenance": {
+        "origin": "synthetic-fixture",
+        "license": "Apache-2.0",
+        "permission": "repo-owned-synthetic-fixture",
+        "rawSampleRetained": false,
+        "contributorHandle": "fixture-reviewer"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-02",
+        "reviewer": "fixture-reviewer"
+      }
+    },
+    {
+      "id": "fixture-amazon-style-order-2026-06",
+      "type": "csv",
+      "fixturePath": "csv/amazon-style-order.csv",
+      "sourceKind": "marketplace-order-shape",
+      "provenance": {
+        "origin": "synthetic-fixture",
+        "license": "Apache-2.0",
+        "permission": "repo-owned-synthetic-fixture",
+        "rawSampleRetained": false,
+        "contributorHandle": "fixture-reviewer"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-02",
+        "reviewer": "fixture-reviewer"
+      }
+    },
+    {
+      "id": "fixture-shopify-order-2026-06",
+      "type": "csv",
+      "fixturePath": "csv/shopify-order-export.csv",
+      "sourceKind": "merchant-order-shape",
+      "provenance": {
+        "origin": "synthetic-fixture",
+        "license": "Apache-2.0",
+        "permission": "repo-owned-synthetic-fixture",
+        "rawSampleRetained": false,
+        "contributorHandle": "fixture-reviewer"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-02",
+        "reviewer": "fixture-reviewer"
+      }
+    },
+    {
+      "id": "fixture-stripe-receipt-2026-06",
+      "type": "csv",
+      "fixturePath": "csv/stripe-receipt-export.csv",
+      "sourceKind": "payment-receipt-shape",
+      "provenance": {
+        "origin": "synthetic-fixture",
+        "license": "Apache-2.0",
+        "permission": "repo-owned-synthetic-fixture",
+        "rawSampleRetained": false,
+        "contributorHandle": "fixture-reviewer"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-02",
+        "reviewer": "fixture-reviewer"
+      }
+    },
+    {
+      "id": "fixture-local-ocr-text-2026-06",
+      "type": "ocr-text",
+      "fixturePath": "ocr/scanned-receipt.local-ocr.txt",
+      "sourceKind": "local-ocr-text",
+      "provenance": {
+        "origin": "synthetic-fixture",
+        "license": "Apache-2.0",
+        "permission": "repo-owned-synthetic-fixture",
+        "rawSampleRetained": false,
+        "contributorHandle": "fixture-reviewer"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-02",
+        "reviewer": "fixture-reviewer"
+      }
+    },
+    {
+      "id": "fixture-bundled-ocr-image-2026-06",
+      "type": "ocr-image",
+      "fixturePath": "ocr/scanned-receipt.local-ocr.svg",
+      "sourceKind": "bundled-fixture-ocr-image",
+      "provenance": {
+        "origin": "synthetic-fixture",
+        "license": "Apache-2.0",
+        "permission": "repo-owned-synthetic-fixture",
+        "rawSampleRetained": false,
+        "contributorHandle": "fixture-reviewer"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-03",
+        "reviewer": "fixture-reviewer"
+      }
+    },
+    {
+      "id": "public-wikimedia-cc0-example-receipt-2026-06",
+      "type": "ocr-text",
+      "fixturePath": "ocr/wikimedia-cc0-example-receipt.local-ocr.txt",
+      "sourceKind": "local-ocr-text",
+      "provenance": {
+        "origin": "public-open-license",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "sourceName": "Wikimedia Commons File:Example Reciept 001.png",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Example_Reciept_001.png",
+        "sourceOldId": "999685831",
+        "permission": "CC0 public-domain dedication by the uploader; OCR text keeps only parser-relevant non-sensitive lines.",
+        "rawSampleRetained": false,
+        "contributorHandle": "DoubleCritch"
+      },
+      "anonymized": true,
+      "review": {
+        "piiChecked": true,
+        "parserChecked": true,
+        "reviewedAt": "2026-06-03",
+        "reviewer": "fixture-reviewer"
+      }
+    }
+  ]
+}
