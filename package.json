@@ -8,12 +8,12 @@
     "test": "npm run test:guardian && npm run test:readybinder && npm run test:veripacket && npm run test:screenshot-to-spreadsheet",
     "test:guardian": "npm --prefix apps/guardian test",
     "test:readybinder": "npm --prefix apps/readybinder test",
-    "test:veripacket": "npm --prefix apps/veripacket test",
-    "test:screenshot-to-spreadsheet": "npm --prefix apps/screenshot-to-spreadsheet test",
+    "test:veripacket": "node --check apps/veripacket/app.js && node apps/veripacket/scripts/veripacket-verify.mjs verify apps/veripacket/examples/marketplace-refund",
+    "test:screenshot-to-spreadsheet": "npm --prefix apps/screenshot-to-spreadsheet run verify",
     "build": "npm run build:guardian && npm run build:readybinder && npm run build:veripacket && npm run build:screenshot-to-spreadsheet",
     "build:guardian": "npm --prefix apps/guardian run build",
-    "build:readybinder": "npm --prefix apps/readybinder run build --if-present",
-    "build:veripacket": "npm --prefix apps/veripacket run build --if-present",
+    "build:readybinder": "npm --prefix apps/readybinder test",
+    "build:veripacket": "node --check apps/veripacket/app.js",
     "build:screenshot-to-spreadsheet": "npm --prefix apps/screenshot-to-spreadsheet run build"
   },
   "keywords": [

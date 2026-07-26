@@ -767,7 +767,7 @@ const smokeRecord = notificationSmokeRecord(
     publicSmoke: { skipped: false, provider: "ntfy", endpointHost: "ntfy.example.test", result: { ok: true, status: 200 } },
     purchaseDataSentOnlyDuringExplicitSend: true,
   },
-  now,
+  new Date(),
 );
 assert.equal(smokeRecord.schema, "return-warranty-guardian.notification-smoke-record.v1");
 assert.equal(smokeRecord.publicSmoke.provider, "ntfy");

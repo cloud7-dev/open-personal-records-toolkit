@@ -1,0 +1,27 @@
+name: Validate toolkit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/screenshot-to-spreadsheet/package-lock.json
+      - name: Install Screenshot to Spreadsheet dependencies
+        run: npm ci --prefix apps/screenshot-to-spreadsheet
+      - name: Test all applications
+        run: npm test
+      - name: Build all applications
+        run: npm run build
