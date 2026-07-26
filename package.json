@@ -1,0 +1,30 @@
+{
+  "name": "open-personal-records-toolkit",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Local-first tools for private personal records, evidence, OCR, backups, and accessibility.",
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:guardian && npm run test:readybinder && npm run test:veripacket && npm run test:screenshot-to-spreadsheet",
+    "test:guardian": "npm --prefix apps/guardian test",
+    "test:readybinder": "npm --prefix apps/readybinder test",
+    "test:veripacket": "npm --prefix apps/veripacket test",
+    "test:screenshot-to-spreadsheet": "npm --prefix apps/screenshot-to-spreadsheet test",
+    "build": "npm run build:guardian && npm run build:readybinder && npm run build:veripacket && npm run build:screenshot-to-spreadsheet",
+    "build:guardian": "npm --prefix apps/guardian run build",
+    "build:readybinder": "npm --prefix apps/readybinder run build --if-present",
+    "build:veripacket": "npm --prefix apps/veripacket run build --if-present",
+    "build:screenshot-to-spreadsheet": "npm --prefix apps/screenshot-to-spreadsheet run build"
+  },
+  "keywords": [
+    "local-first",
+    "privacy-first",
+    "offline-first",
+    "personal-data",
+    "ocr",
+    "evidence",
+    "warranty",
+    "emergency-preparedness"
+  ],
+  "license": "Apache-2.0"
+}
